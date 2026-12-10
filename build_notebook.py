@@ -311,7 +311,7 @@ plot_bar_with_error_bars(
 ### H4 · Rating Normalization — Findings & Comparison
 
 - **Paper's finding (Herlocker et al., 1999):** Deviation-from-mean (`0.7657`) vastly outperforms unnormalized weighted average (`1.1628`), while z-score (`0.7603`) adds little extra gain.
-- **Our finding:** Deviation-from-mean (`0.7290 ± 0.0017`, `99.82%` cov.) cuts MAE by `0.3210` over unnormalized weighted average (`1.0500 ± 0.0053`), and z-score (`0.7251 ± 0.0014`) improves by only `0.0039`.
+- **Our finding:** Deviation-from-mean (`0.7290 ± 0.0017`) cuts MAE by `0.3210` over unnormalized weighted average (`1.0500 ± 0.0053`), and z-score (`0.7251 ± 0.0014`) improves by only `0.0039` (all `99.82%` cov.).
 - **Why they agree:** Removing user mean offsets prevents harsh/generous rating baselines and negative Pearson weights from distorting raw predictions, while z-score variance scaling adds minimal benefit on a narrow 1–5 scale.
         """
     )
@@ -405,7 +405,7 @@ plot_multi_line_comparison(
 ### S3 · Item vs. User Across Density — Findings & Comparison
 
 - **Paper's finding (Sarwar et al., 2001):** Item-based CF outperforms user-based CF at every training density $x \in \{0.2, 0.3, 0.5, 0.8, 0.9\}$.
-- **Our finding (Does NOT hold vs. tuned User-$k$NN):** Against Herlocker's $n/50$-weighted User-$k$NN, Item-$k$NN is worse at $x \le 0.5$ (`0.8452` vs. `0.8402` at `0.2`; `0.7613` vs. `0.7520` at `0.5`), tied within seed noise at $x=0.8$ (`0.7302` vs. `0.7290`), and only edges ahead at $x=0.9$ (`0.7219` vs. `0.7231`); moreover, Bias-from-Mean beats both $k$NN engines at $x \le 0.3$. Removing $n/50$ from User-$k$NN flips the winner so Item-$k$NN wins at every $x$.
+- **Our finding (Does NOT hold vs. tuned User-$k$NN):** Against Herlocker's $n/50$-weighted User-$k$NN, Item-$k$NN is worse at $x \le 0.5$ (`0.8452` [`96.82%` cov.] vs. `0.8402` [`94.72%` cov.] at `0.2`; `0.7613` [`99.60%` cov.] vs. `0.7520` [`99.61%` cov.] at `0.5`), tied within seed noise at $x=0.8$ (`0.7302` vs. `0.7290`, both `99.82%` cov.), and only edges ahead at $x=0.9$ (`0.7219` vs. `0.7231`, both `99.86%` cov.); moreover, Bias-from-Mean (`100%` cov.) beats both $k$NN engines at $x \le 0.3$. Removing $n/50$ from User-$k$NN flips the winner so Item-$k$NN wins at every $x$.
 - **Why they differ:** Sarwar et al.'s user-based benchmark did not apply Herlocker's $n/50$ significance weighting; when $n/50$ is present, User-$k$NN suppresses noisy sparse-overlap correlations while Item-$k$NN's uncentered weighted sum suffers on sparse user histories.
         """
     )

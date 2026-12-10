@@ -401,11 +401,11 @@ Tables~\ref{tab:paper_herlocker} and \ref{tab:paper_sarwar} summarize all nine e
 \toprule
 \textbf{Finding} & \textbf{Paper} & \textbf{Ours (3-seed mean at $x=0.8$)} & \textbf{Holds?} \\
 \midrule
-H1 & Spearman $\approx$ Pearson $>$ \mbox{Cosine} & Spearman ($0.7331$) $\approx$ Pearson ($0.7290$) $>$ \mbox{Cosine} ($0.7397$) & \textbf{Yes} \\
-H2 & $n/50$ gives large gain & $-0.0184$ on Pearson, $-0.0210$ on Spearman; hurts \mbox{Cosine} ($+0.0032$) & \textbf{Yes} (for corr.) \\
+H1 & Spearman $\approx$ Pearson $>$ \mbox{Cosine} & Spearman ($0.7331$) $\approx$ Pearson ($0.7290$) $>$ \mbox{Cosine} ($0.7397$) (all $99.82\%$ cov.) & \textbf{Yes} \\
+H2 & $n/50$ gives large gain & $-0.0184$ on Pearson, $-0.0210$ on Spearman; hurts \mbox{Cosine} ($+0.0032$; all $99.82\%$ cov.) & \textbf{Yes} (for corr.) \\
 H3 & Best-$n$ wins; threshold loses cov. & Best-$n$ ($k=30$): $0.7290$ ($99.82\%$); $|w|>0.5$: $0.7802$ ($34.14\%$) & \textbf{Yes} \\
-H4 & Dev-from-mean $\gg$ none; \mbox{z-score $\approx$ dev.} & Dev-from-mean ($0.7290$) $\ll$ none ($1.0500$); \mbox{z-score} ($0.7251$) & \textbf{Yes} \\
-H5 & Bias-from-mean $>$ item mean & Bias-from-mean ($0.7576$) $>$ item mean ($0.8178$) $>$ global ($0.9494$) & \textbf{Yes} \\
+H4 & Dev-from-mean $\gg$ none; \mbox{z-score $\approx$ dev.} & Dev-from-mean ($0.7290$) $\ll$ none ($1.0500$); \mbox{z-score} ($0.7251$; all $99.82\%$ cov.) & \textbf{Yes} \\
+H5 & Bias-from-mean $>$ item mean & Bias-from-mean ($0.7576$) $>$ item mean ($0.8178$) $>$ global ($0.9494$; all $100\%$ cov.) & \textbf{Yes} \\
 \bottomrule
 \end{tabular}%
 }
@@ -422,9 +422,9 @@ H5 & Bias-from-mean $>$ item mean & Bias-from-mean ($0.7576$) $>$ item mean ($0.
 \toprule
 \textbf{Finding} & \textbf{Paper} & \textbf{Ours (3-seed mean)} & \textbf{Holds?} \\
 \midrule
-S1 & Adjusted cosine clearly best & Adj.\ Cos ($0.7302$) $>$ Pure Cos ($0.7701$) $>$ Pearson ($0.8389$) & \textbf{Yes} \\
-S2 & Improves up to $k\approx 30$, then flat & Best at $k=20$ ($0.7286$), rises slightly to $0.7390$ at $k=200$ & \textbf{Partial} \\
-S3 & Item $>$ User at every $x$ & User ($n/50$) $>$ Item for $x \le 0.5$; tied at $0.8$; No-Sig.\ User loses all $x$ & \textbf{No} (vs.\ $n/50$) \\
+S1 & Adjusted cosine clearly best & Adj.\ Cos ($0.7302$, $99.82\%$) $>$ Pure Cos ($0.7701$, $99.82\%$) $>$ Pearson ($0.8389$, $99.51\%$) & \textbf{Yes} \\
+S2 & Improves up to $k\approx 30$, then flat & Best at $k=20$ ($0.7286$), rises slightly to $0.7390$ at $k=200$ (all $99.82\%$ cov.) & \textbf{Partial} \\
+S3 & Item $>$ User at every $x$ & User ($n/50$) $>$ Item for $x \le 0.5$ ($\ge 94.72\%$); tied at $0.8$ ($99.82\%$); No-Sig.\ loses all $x$ & \textbf{No} (vs.\ $n/50$) \\
 S4 & Small $l$ almost as accurate & $l=25$ MAE $0.7572$ ($+0.027$) and coverage drops to $86.65\%$ & \textbf{Partial} \\
 \bottomrule
 \end{tabular}%
