@@ -1,0 +1,35 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+notebook.ipynb
+
+# Downloaded dataset & submission archives (do not commit ML-100K data or zip)
+data/
+ml-100k/
+*.zip
+
+# Auto-generated experiment outputs (CSVs & charts)
+results/
+figures/
+
+# Compiled PDFs
+*.pdf
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Local notes
+TODO.md
