@@ -180,6 +180,8 @@ class UserBasedCollaborativeFilteringEngine:
             )
             W = self._compute_corated_pearson_matrix(rank_centered, mask_float)
         elif self.similarity_kind == "cosine":
+            # Raw cosine uses full-vector L2 norms over all rated items per user
+            # (unlike co-rated Pearson/Spearman, which require corated_counts >= 2).
             filled = np.where(self.rated_mask_, self.rating_matrix_, 0.0)
             norms = np.linalg.norm(filled, axis=1)
             denom = np.outer(norms, norms)
@@ -274,6 +276,7 @@ class UserBasedCollaborativeFilteringEngine:
                 k_val = self.neighbourhood_size
                 if k_val is not None and len(raters) > k_val:
                     scores = np.where(valid, abs_w, -1.0)
+                    # Note: np.argpartition breaks exact |w| ties by index order.
                     top_idx = np.argpartition(scores, -k_val, axis=1)[:, -k_val:]
                     sel_w = np.take_along_axis(weights, top_idx, axis=1)
                     sel_valid = np.take_along_axis(valid, top_idx, axis=1)
@@ -286,7 +289,8 @@ class UserBasedCollaborativeFilteringEngine:
                     weighted_sum = sel_w @ rater_vals
                     sel_abs_sum = np.sum(np.abs(sel_w), axis=1)
             elif self.neighbour_selection == "threshold":
-                valid = abs_w > self.similarity_threshold
+                eff_threshold = max(float(self.similarity_threshold), 1e-12)
+                valid = abs_w > eff_threshold
                 sel_w = np.where(valid, weights, 0.0)
                 weighted_sum = sel_w @ rater_vals
                 sel_abs_sum = np.sum(np.abs(sel_w), axis=1)

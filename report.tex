@@ -93,20 +93,20 @@ For clarity, we summarize the exact formulas used in our engines:
     \]
     Spearman uses the same form on 1-based average ranks, and $n/50$ significance weighting scales the similarity by $\frac{\min(|I_{a,u}|, 50)}{50}$.
     \item \textbf{User-based prediction (Herlocker et al., Eq.~1 \& Eq.~6):} Over the selected neighbourhood $N$, deviation-from-mean predicts $\hat{p}_{a,i} = \bar{r}_a + \frac{\sum_{u \in N} w_{a,u}(r_{u,i} - \bar{r}_u)}{\sum_{u \in N} |w_{a,u}|}$, while z-score replaces $(r_{u,i} - \bar{r}_u)$ with $(r_{u,i} - \bar{r}_u)/\sigma_u$ and multiplies the weighted sum by $\sigma_a$.
-    \item \textbf{Non-personalized baselines (Herlocker et al., Eq.~7--8):} Item mean predicts $\bar{r}_i$, and bias-from-mean predicts $\hat{p}_{a,i} = \bar{r}_a + \frac{1}{|U_i|}\sum_{u \in U_i}(r_{u,i} - \bar{r}_u)$.
+    \item \textbf{Non-personalized baselines (Herlocker et al., Eq.~7--8):} Item mean predicts $\bar{r}_i$, and bias-from-mean predicts $\hat{p}_{a,i} = \bar{r}_a + \frac{1}{|U_i|}\sum_{u \in U_i}(r_{u,i} - \bar{r}_u)$ (falling back to $0.0$ item offset when $|U_i|=0$, or to the global training mean when user $a$ has no training ratings).
     \item \textbf{Item-based similarity \& prediction (Sarwar et al., Sec.~3.1--3.2):} Adjusted cosine centers each rating by the user's mean $\bar{r}_u$:
     \[
-        s_{i,j} = \frac{\sum_{u \in U_{i,j}} (R_{u,i} - \bar{R}_u)(R_{u,j} - \bar{R}_u)}{\|\mathbf{c}_i\|_2\,\|\mathbf{c}_j\|_2},
+        s_{i,j} = \frac{\sum_{u \in U_{i,j}} (r_{u,i} - \bar{r}_u)(r_{u,j} - \bar{r}_u)}{\|\mathbf{c}_i\|_2\,\|\mathbf{c}_j\|_2},
     \]
-    and weighted-sum prediction over the top-$k$ positively similar items rated by $u$ computes $\hat{P}_{u,i} = \frac{\sum_{j \in N} s_{i,j} R_{u,j}}{\sum_{j \in N} s_{i,j}}$.
+    where $\mathbf{c}_i$ denotes item $i$'s vector of user-mean-centered ratings $(r_{u,i} - \bar{r}_u)$ across all training users who rated $i$, and weighted-sum prediction over the top-$k$ positively similar items rated by $u$ computes $\hat{P}_{u,i} = \frac{\sum_{j \in N} s_{i,j} r_{u,j}}{\sum_{j \in N} s_{i,j}}$.
 \end{itemize}
 
 \subsection{Internal Validation Split (No Test-Set Tuning)}
-Following Sarwar et al.\ (Sec.~4.2.1), we never tune hyperparameters on the test set. Instead, we ran an internal 80/20 validation split inside the seed-1 training set (Table~\ref{tab:val}). On validation data, User-$k$NN reaches its best MAE at $k=30$ ($0.7432$), and Item-$k$NN is best around $k=20$--$30$ ($0.7448$--$0.7458$), confirming that the project defaults are well-grounded without peeking at test ratings.
+Following Sarwar et al.\ (Sec.~4.2.1), we never tune hyperparameters on the test set. Instead, we ran an internal 80/20 validation split inside the seed-1 training set (Table~\ref{tab:val} shows 10 selected configurations from the 17 evaluated in \texttt{validation\_tuning.csv}). On validation data, User-$k$NN reaches its best MAE at $k=30$ ($0.7432$), and Item-$k$NN is best at $k=20$--$30$ ($0.7448$--$0.7458$); we retain $k=30$ as the Item-$k$NN default per the project protocol without peeking at test ratings.
 
 \begin{table}[H]
 \centering
-\caption{Internal validation split check (seed 1, 80/20 of training data; test set untouched).}
+\caption{Internal validation split check (selected configurations; seed 1, 80/20 of training data; test set untouched).}
 \label{tab:val}
 \small
 \begin{tabular}{llccc|llccc}
@@ -265,7 +265,7 @@ H5 & Bias-from-Mean & $\mathbf{0.7576 \pm 0.0006}$ & $0.9628$ & $100.00$ \\
 Our default Item-$k$NN uses adjusted cosine similarity (with full-vector norms), $k=30$ positively similar items, and weighted-sum prediction. At $x=0.8$, it reaches $\text{MAE} = 0.7302 \pm 0.0020$ ($\text{RMSE} = 0.9345$, coverage $99.82\%$), essentially tied with User-$k$NN ($0.7290$) and well inside the $0.72$--$0.75$ sanity band.
 
 \subsection{Item Similarity (S1), Norm Ablation, and Neighbourhood Size (S2)}
-In \textbf{S1}, adjusted cosine ($0.7302$) easily beats pure cosine ($0.7701$) by $0.0400$ and co-rated item Pearson ($0.8389$) by $0.1087$. Subtracting each user's average rating before comparing items removes user-leniency bias, which is why adjusted cosine is so effective. Notice that our pure cosine ($0.7701$) is noticeably better than Sarwar et al.'s Fig.~4 ($\sim 0.835$), even though Sarwar et al.\ (Sec.~3.1.1) also define pure cosine with full-vector L2 norms; the improvement comes from our top-30 neighbour selection, restriction to positive similarities ($s_{i,j}>0$), and $[1,5]$ prediction clipping. To verify how much the denominator matters, we ran an ablation on adjusted cosine: switching from full-vector norms ($0.7302$) to co-rated-only norms with $|U_{i,j}| \ge 2$ ($0.7611 \pm 0.0015$, coverage $99.61\%$) hurts MAE by $0.0309$, because pairs sharing only 2--3 users get inflated similarities.
+In \textbf{S1}, adjusted cosine ($0.7302$) easily beats pure cosine ($0.7701$) by $0.0400$ and co-rated item Pearson ($0.8389$) by $0.1087$. Subtracting each user's average rating before comparing items removes user-leniency bias, which is why adjusted cosine is so effective. Notice that our pure cosine ($0.7701$) is noticeably better than Sarwar et al.'s Fig.~4 ($\sim 0.835$), even though Sarwar et al.\ (Sec.~3.1.1) also define pure cosine with full-vector L2 norms; because all MovieLens ratings are strictly positive ($r_{u,j} \in \{1,\dots,5\}$), pure cosine similarities are always non-negative and convex weighted sums already lie in $[1,5]$, so the improvement comes from our top-30 neighbour selection (rather than using all neighbours or different parameters in Fig.~4). To verify how much the denominator matters, we ran an ablation on adjusted cosine: switching from full-vector norms ($0.7302$) to co-rated-only norms with $|U_{i,j}| \ge 2$ ($0.7611 \pm 0.0015$, coverage $99.61\%$) hurts MAE by $0.0309$, because pairs sharing only 2--3 users get inflated similarities.
 
 In \textbf{S2}, MAE drops from $0.7317$ ($k=10$) to $0.7286$ ($k=20$) and $0.7302$ ($k=30$), then drifts gently upward to $0.7390$ at $k=200$. Sarwar et al.\ reported that the weighted-sum curve stays flat past $k=30$, whereas we observe a mild $+0.0088$ rise from $k=30$ to $200$ as less relevant items enter the average.
 
@@ -330,7 +330,7 @@ $0.9$ & $\mathbf{0.7219 \pm 0.0060}$ ($99.86\%$) & $0.7231 \pm 0.0019$ ($99.86\%
 \end{table}
 
 \subsection{Model Size $l$ (S4) and Coverage Loss Diagnostic}
-In \textbf{S4}, pre-computing only the top-$l$ most similar items per film cuts memory and prediction time, but at $l=25$, MAE increases to $0.7572$ (vs.\ $0.7302$ for All) and \textbf{coverage drops to $86.65\%$}. Even at $l=50$, MAE is $0.7480$ with $94.95\%$ coverage (Sarwar et al.\ reported $0.738$ without mentioning coverage). To understand what caused the $2{,}653$ uncovered test pairs on seed~1 at $l=25$, we inspected their training support: only $40$ pairs involve a film with zero training ratings; the median training support of uncovered target films is $54$ (vs.\ $126$ for covered films), and median user support is $81$ (vs.\ $151$). In other words, aggressive pruning to $l=25$ leaves moderately active users with zero overlap against a film's 25 closest neighbours. By $l=100$--$150$, coverage recovers above $98.6\%$ and MAE approaches $0.733$--$0.738$.
+In \textbf{S4}, pre-computing only the top-$l$ most similar items per film cuts memory and prediction time, but at $l=25$, MAE increases to $0.7572$ (vs.\ $0.7302$ for All) and \textbf{coverage drops to $86.65\%$} (note that with default $k=30$, at most $25$ neighbours are available at $l=25$, slightly relaxing Sarwar et al.'s $k < l$ convention in Sec.~4.4). Even at $l=50$, MAE is $0.7480$ with $94.95\%$ coverage (Sarwar et al.\ reported $0.738$ without mentioning coverage). To understand what caused the $2{,}653$ uncovered test pairs on seed~1 at $l=25$, we inspected their training support: only $40$ pairs involve a film with zero training ratings; the median training support of uncovered target films is $54$ (vs.\ $126$ for covered films), and median user support is $81$ (vs.\ $151$). In other words, aggressive pruning to $l=25$ leaves moderately active users with zero overlap against a film's 25 closest neighbours. By $l=100$--$150$, coverage recovers above $98.6\%$ and MAE approaches $0.733$--$0.738$.
 
 \begin{table}[H]
 \centering
@@ -366,7 +366,7 @@ $l=100$ & $0.7383 \pm 0.0006$ & $0.9555$ & $98.67$ & & & & \\
 \end{figure}
 
 \subsection{Qualitative Check: Top-5 Recommendations for User 1 (Stage 6)}
-While MAE measures rating accuracy, checking actual top-$N$ lists reveals how differently the two engines behave in practice. On seed~1 ($x=0.8$), User-$k$NN's top-5 picks for User~1 are all clipped at $5.0$ (\textit{Someone Else's America}, \textit{Hearts and Minds}, \textit{Santa with Muscles}, \textit{A Great Day in Harlem}, \textit{The Saint of Fort Washington})---obscure titles where a handful of neighbours gave 5 stars. Item-$k$NN, by contrast, recommends well-known classics grounded in User~1's own rating history (\textit{Entertaining Angels} at $5.000$, \textit{Pather Panchali} at $4.658$, \textit{Six Degrees of Separation} at $4.619$, \textit{Dead Man Walking} at $4.611$, \textit{Gaslight} at $4.605$).
+While MAE measures rating accuracy, checking actual top-$N$ lists reveals how both engines behave in practice. On seed~1 ($x=0.8$), User-$k$NN's top-5 picks for User~1 are all clipped at $5.0$ (\textit{Someone Else's America}, \textit{Hearts and Minds}, \textit{Santa with Muscles}, \textit{A Great Day in Harlem}, \textit{The Saint of Fort Washington})---obscure titles where a handful of neighbours gave 5 stars. Item-$k$NN's top-5 (\textit{Entertaining Angels} at $5.000$, \textit{Pather Panchali} at $4.658$, \textit{Six Degrees of Separation} at $4.619$, \textit{Dead Man Walking} at $4.611$, \textit{Gaslight} at $4.605$) includes better-known titles toward the bottom of the list, yet its \#1 pick (\textit{Entertaining Angels}, only $1$ rating in MovieLens-100K, $5.0$) and \#2 pick (\textit{Pather Panchali}, $8$ ratings) show that Item-$k$NN without a minimum support threshold suffers from the same sparse-support $5.000$ artefact.
 
 \section{Paper vs.\ Ours Comparison, Limitations, and Conclusion}
 Tables~\ref{tab:paper_herlocker} and \ref{tab:paper_sarwar} summarize all nine experiments against the original papers.

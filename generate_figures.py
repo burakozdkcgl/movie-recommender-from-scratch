@@ -240,7 +240,15 @@ def plot_dual_axis_mae_and_coverage(
         span = max(0.01, mae_max - mae_min)
         ax1.set_ylim(mae_min - 0.35 * span, mae_max + 0.30 * span)
     else:
-        ax2.set_ylim(0, 108)
+        mae_min = float((df["mae_mean"] - df["mae_std"].fillna(0.0)).min())
+        mae_max = float((df["mae_mean"] + df["mae_std"].fillna(0.0)).max())
+        span = max(0.01, mae_max - mae_min)
+        if cov_min >= 75.0:
+            # Moderate coverage drop (e.g. S4): keep MAE and coverage curves separated.
+            ax1.set_ylim(mae_min - 0.15 * span, mae_max + 0.45 * span)
+            ax2.set_ylim(max(0.0, cov_min - 12.0), 104.0)
+        else:
+            ax2.set_ylim(0, 108)
 
     h1, l1 = ax1.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()

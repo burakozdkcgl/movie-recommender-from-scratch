@@ -47,6 +47,10 @@ class ItemBasedCollaborativeFilteringEngine:
             raise ValueError(
                 f"neighbourhood_size must be positive or None, got {neighbourhood_size}"
             )
+        if model_size is not None and model_size <= 0:
+            raise ValueError(
+                f"model_size must be positive or None, got {model_size}"
+            )
         self.similarity_kind: ItemSimilarityKind = similarity_kind
         self.neighbourhood_size: Optional[int] = neighbourhood_size
         self.model_size: Optional[int] = model_size
@@ -171,6 +175,7 @@ class ItemBasedCollaborativeFilteringEngine:
                 if len(pos_idx) <= l_val:
                     pruned[i, pos_idx] = row[pos_idx]
                 else:
+                    # Note: np.argpartition breaks exact similarity ties by index order.
                     top_local = np.argpartition(row[pos_idx], -l_val)[-l_val:]
                     chosen = pos_idx[top_local]
                     pruned[i, chosen] = row[chosen]
@@ -219,6 +224,7 @@ class ItemBasedCollaborativeFilteringEngine:
 
             if k_val is not None and len(rated_items) > k_val:
                 scores = np.where(valid, sim_submatrix, -1.0)
+                # Note: np.argpartition breaks exact similarity ties by index order.
                 top_idx = np.argpartition(scores, -k_val, axis=1)[:, -k_val:]
                 sel_sims = np.take_along_axis(sim_submatrix, top_idx, axis=1)
                 sel_valid = np.take_along_axis(valid, top_idx, axis=1)
