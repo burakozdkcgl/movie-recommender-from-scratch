@@ -124,7 +124,7 @@ class UserBasedCollaborativeFilteringEngine:
             global_mean,
         )
 
-        # Population/sample std per user; guard against 0 std (constant raters).
+        # Sample std (ddof=1) per user; guard against 0 std (constant raters).
         centered = np.where(
             self.rated_mask_,
             self.rating_matrix_ - self.user_means_[:, np.newaxis],
@@ -213,10 +213,11 @@ class UserBasedCollaborativeFilteringEngine:
         mask_float: np.ndarray,
     ) -> np.ndarray:
         """
-        Compute exact co-rated Pearson correlation across all user pairs in vectorized form.
+        Compute co-rated Pearson correlation across all user pairs in vectorized form.
 
-        For each pair (a, u), the denominator sums squared deviations strictly over
-        items co-rated by both `a` and `u`, matching Herlocker et al. (1999) Eq. 2.
+        For each pair (a, u), the denominator sums squared deviations around each user's
+        mean strictly over items co-rated by both `a` and `u` (a co-rated variant of
+        Herlocker et al. 1999, Eq. 2, ensuring correlations remain in [-1, 1]).
         """
         numerator = centered_matrix @ centered_matrix.T
         sum_sq_left = (centered_matrix ** 2) @ mask_float.T

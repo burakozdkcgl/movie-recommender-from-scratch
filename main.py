@@ -10,6 +10,7 @@ Executes the 4 modular stages in order:
 
 from __future__ import annotations
 
+import importlib.util
 import shutil
 import subprocess
 import sys
@@ -54,7 +55,7 @@ def main() -> None:
         nbf.write(notebook, f)
     print(f"Wrote {notebook_path} ({len(notebook['cells'])} cells).")
 
-    if shutil.which("jupyter") is not None:
+    if importlib.util.find_spec("nbconvert") is not None:
         subprocess.run(
             [
                 sys.executable,

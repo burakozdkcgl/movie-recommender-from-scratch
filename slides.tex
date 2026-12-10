@@ -35,7 +35,7 @@
     \item 3 baselines: Global Mean, Item Mean, Bias-from-Mean.
 \end{itemize}
 \vspace{0.2cm}
-\textbf{Protocol:} Change 1 component at a time across \textbf{3 seeds (1, 2, 3)}; report \textbf{MAE, RMSE, and Coverage (\%)}. Hyperparameters checked on an internal 80/20 validation split.
+\textbf{Protocol:} Change 1 component at a time across \textbf{3 seeds (1, 2, 3)}; report \textbf{MAE} and \textbf{Coverage (\%)} (with \textbf{RMSE} in report/notebook). Hyperparameters checked on an internal 80/20 validation split.
 \end{column}
 \begin{column}{0.46\textwidth}
 \includegraphics[width=\textwidth]{figures/fig0_eda.png}
@@ -85,9 +85,9 @@ Item-$k$NN (default) & $\mathbf{0.7302}$ & $99.82\%$ \\
 \end{columns}
 \vspace{0.2cm}
 \begin{itemize}
-    \item \textbf{H1:} Pearson ($0.7290$) $\approx$ Spearman ($0.7299$) $>$ Raw Cosine ($0.7397$).
-    \item \textbf{H2:} $n/50$ improves Pearson by $-0.0184$ (bigger than H1's gap!), but slightly hurts Raw Cosine (its full-vector norm already penalizes small overlap).
-    \item \textbf{H4:} Deviation-from-mean ($0.7290$) crushes raw weighted avg ($1.0500$); z-score ($0.7251$) adds only $0.0039$.
+    \item \textbf{H1:} Pearson ($0.7290$) $\approx$ Spearman ($0.7299$) $>$ Raw Cosine ($0.7397$) \textit{(all $99.82\%$ cov.)}.
+    \item \textbf{H2:} $n/50$ improves Pearson by $-0.0184$ (bigger than H1's gap!), but slightly hurts Raw Cosine ($0.7365 \to 0.7397$; its full-vector norm already penalizes small overlap).
+    \item \textbf{H4:} Deviation-from-mean ($0.7290$) crushes raw weighted avg ($1.0500$); z-score ($0.7251$) adds only $0.0039$ \textit{(all $99.82\%$ cov.)}.
 \end{itemize}
 \end{frame}
 
@@ -116,8 +116,8 @@ Item-$k$NN (default) & $\mathbf{0.7302}$ & $99.82\%$ \\
 
 \textbf{Our result:} \textbf{Does NOT hold vs.\ tuned User-$k$NN!}
 \begin{itemize}
-    \item $x \le 0.5$: User-$k$NN ($n/50$) beats Item-$k$NN ($0.7520$ vs.\ $0.7613$ at $x=0.5$).
-    \item $x \le 0.3$: \textbf{Bias-from-Mean} ($0.7895$ at $0.2$) beats \textit{both} $k$NN engines!
+    \item $x \le 0.5$: User-$k$NN ($n/50$) beats Item-$k$NN ($0.7520$ vs.\ $0.7613$ at $x=0.5$, both $\approx 99.6\%$ cov.).
+    \item $x \le 0.3$: \textbf{Bias-from-Mean} ($0.7895$ at $0.2$, $100\%$ cov.) beats \textit{both} $k$NN engines ($96.82\%$ Item vs.\ $94.72\%$ User cov.)!
     \item \textbf{Control proof:} Removing $n/50$ from User-$k$NN flips the curve---Item-$k$NN wins at every $x$ ($0.8452$ vs.\ $0.8465$ at $0.2$; $0.7302$ vs.\ $0.7474$ at $0.8$).
 \end{itemize}
 \end{column}
