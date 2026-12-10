@@ -65,6 +65,7 @@ def plot_movielens_eda(
     axes[0].set_xlabel("Star Rating")
     axes[0].set_ylabel("Count")
     axes[0].set_xticks([1, 2, 3, 4, 5])
+    axes[0].set_ylim(0, counts.max() * 1.12)
     for x, y in zip(counts.index, counts.values):
         axes[0].text(x, y + 600, f"{y/1000:.1f}k", ha="center", va="bottom", fontsize=8)
 
@@ -248,7 +249,9 @@ def plot_dual_axis_mae_and_coverage(
             ax1.set_ylim(mae_min - 0.15 * span, mae_max + 0.45 * span)
             ax2.set_ylim(max(0.0, cov_min - 12.0), 104.0)
         else:
-            ax2.set_ylim(0, 108)
+            # Steep coverage drop (e.g. H3b): lift MAE headroom and widen coverage range to avoid marker overlap.
+            ax1.set_ylim(mae_min - 0.12 * span, mae_max + 0.55 * span)
+            ax2.set_ylim(-5, 118)
 
     h1, l1 = ax1.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()

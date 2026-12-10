@@ -73,7 +73,7 @@ def main() -> None:
         )
         print("Executed and saved outputs in notebook.ipynb.")
     else:
-        print("[Warning] `jupyter` not found on PATH; notebook created without execution.")
+        print("[Warning] `nbconvert` not found; notebook created without execution.")
 
     print("\nAll 4 modular steps finished successfully!")
 

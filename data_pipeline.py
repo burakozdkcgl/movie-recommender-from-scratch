@@ -167,7 +167,7 @@ def clean_and_audit_ratings_dataframe(
     df = raw_ratings_df.dropna(subset=["user_id", "item_id", "rating"]).copy()
 
     # Sort by timestamp so that if duplicates exist, we retain the most recent rating.
-    df = df.sort_values("timestamp")
+    df = df.sort_values("timestamp", na_position="first")
     duplicate_mask = df.duplicated(subset=["user_id", "item_id"], keep="last")
     duplicate_count = int(duplicate_mask.sum())
     if duplicate_count > 0:

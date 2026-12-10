@@ -25,41 +25,32 @@
 \end{frame}
 
 \begin{frame}{What We Built \& How We Tested It}
-\begin{columns}
-\begin{column}{0.52\textwidth}
 \small
-\textbf{From scratch in NumPy / pandas (no CF libraries):}
-\begin{itemize}
-    \item Clean, leak-free pipeline on \textbf{MovieLens-100K} (943 users, 1,682 films, 100k ratings, 93.70\% sparse; blanks kept as \texttt{NaN}).
-    \item Tunable \textbf{User-$k$NN} (Herlocker et al.\ 1999).
-    \item Tunable \textbf{Item-$k$NN} (Sarwar et al.\ 2001).
-    \item 3 baselines: Global Mean, Item Mean, Bias-from-Mean.
-\end{itemize}
+\textbf{From scratch in NumPy / pandas (no CF libraries):} MovieLens-100K (943 users, 1,682 films, 100k ratings, 93.70\% sparse; blanks kept as \texttt{NaN}), tunable \textbf{User-$k$NN} (Herlocker et al.\ 1999), \textbf{Item-$k$NN} (Sarwar et al.\ 2001), and 3 baselines (Global, Item, Bias-from-Mean).\\
+\textbf{Protocol:} Change 1 component at a time across \textbf{3 seeds (1, 2, 3)}; report \textbf{MAE ($\pm$ std)} and \textbf{Coverage (\%)} (with \textbf{RMSE} in report/notebook). Hyperparameters checked on an internal 80/20 validation split.
 \vspace{0.15cm}
-\textbf{Protocol:} Change 1 component at a time across \textbf{3 seeds (1, 2, 3)}; report \textbf{MAE} and \textbf{Coverage (\%)} (with \textbf{RMSE} in report/notebook). Hyperparameters checked on an internal 80/20 validation split.
-\end{column}
-\begin{column}{0.46\textwidth}
-\includegraphics[width=\textwidth]{figures/fig0_eda.png}
-\end{column}
-\end{columns}
+\begin{center}
+\includegraphics[width=0.92\textwidth]{figures/fig0_eda.png}
+\end{center}
 \end{frame}
 
 \begin{frame}{Sanity Check \& Non-Personalized Baselines (H5)}
 \begin{columns}
-\begin{column}{0.50\textwidth}
+\begin{column}{0.52\textwidth}
 \begin{table}
 \centering
-\small
+\scriptsize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcc}
 \toprule
-\textbf{Model ($x=0.8$, 3 seeds)} & \textbf{MAE} & \textbf{Cov.} \\
+\textbf{Model ($x=0.8$, 3 seeds)} & \textbf{MAE $\pm$ std} & \textbf{Cov.} \\
 \midrule
-Global Mean & $0.9494$ & $100\%$ \\
-Item Mean & $0.8178$ & $100\%$ \\
-Bias-from-Mean & $0.7576$ & $100\%$ \\
+Global Mean & $0.9494 \pm 0.0009$ & $100\%$ \\
+Item Mean & $0.8178 \pm 0.0006$ & $100\%$ \\
+Bias-from-Mean & $0.7576 \pm 0.0006$ & $100\%$ \\
 \midrule
-User-$k$NN (default) & $\mathbf{0.7290}$ & $99.82\%$ \\
-Item-$k$NN (default) & $\mathbf{0.7302}$ & $99.82\%$ \\
+User-$k$NN (default) & $\mathbf{0.7290 \pm 0.0017}$ & $99.82\%$ \\
+Item-$k$NN (default) & $\mathbf{0.7302 \pm 0.0020}$ & $99.82\%$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -69,7 +60,7 @@ Item-$k$NN (default) & $\mathbf{0.7302}$ & $99.82\%$ \\
     \item Both $k$NN engines land cleanly in $[0.72, 0.75]$ and beat Bias-from-Mean by $\sim 0.028$.
 \end{itemize}
 \end{column}
-\begin{column}{0.48\textwidth}
+\begin{column}{0.46\textwidth}
 \includegraphics[width=\textwidth]{figures/fig_H5_baselines.png}
 \end{column}
 \end{columns}

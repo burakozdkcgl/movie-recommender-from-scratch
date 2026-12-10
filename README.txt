@@ -20,7 +20,7 @@ Member Contributions (Who Did What):
 
 2. How to Run the Modular Python Package
 ----------------------------------------
-Requirements: Python 3.10+, numpy, pandas, matplotlib, certifi, nbformat, jupyter.
+Requirements: Python 3.10+, numpy, pandas, matplotlib, certifi, nbformat, nbconvert, jupyter.
 
 From the project root directory, run:
     python main.py

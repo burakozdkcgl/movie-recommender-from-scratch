@@ -117,6 +117,10 @@ print("NumPy:", np.__version__, "| pandas:", pd.__version__)
         """
 dataset_dir = download_and_extract_movielens_100k("data")
 raw_ratings_df, movies_df = load_movielens_ratings_and_movies(dataset_dir)
+print(
+    f"Files loaded: u.data ({len(raw_ratings_df):,} rows, {(dataset_dir / 'u.data').stat().st_size / 1024:.1f} KB) | "
+    f"u.item ({len(movies_df):,} rows, {(dataset_dir / 'u.item').stat().st_size / 1024:.1f} KB)"
+)
 ratings_df, dup_count, oor_count = clean_and_audit_ratings_dataframe(raw_ratings_df)
 stats = compute_dataset_summary_statistics(ratings_df, dup_count, oor_count)
 
