@@ -115,7 +115,7 @@ class UserBasedCollaborativeFilteringEngine:
         self.rated_mask_ = ~np.isnan(self.rating_matrix_)
         if not np.any(self.rated_mask_):
             raise ValueError("Training rating matrix contains no ratings.")
-        num_users, num_items = self.rating_matrix_.shape
+        num_users = self.rating_matrix_.shape[0]
 
         global_mean = float(np.nanmean(self.rating_matrix_))
         user_counts = self.rated_mask_.sum(axis=1)

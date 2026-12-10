@@ -231,7 +231,6 @@ def plot_dual_axis_mae_and_coverage(
     ax2.tick_params(axis="y", labelcolor="#d1495b")
 
     cov_min = float(df["coverage_mean"].min())
-    cov_max = float(df["coverage_mean"].max())
     if cov_min >= 95.0:
         # Flat high-coverage curve (e.g. H3a, S2): keep coverage near top and
         # place legend above the axes so neither curve nor markers are covered.

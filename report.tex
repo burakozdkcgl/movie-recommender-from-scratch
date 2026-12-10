@@ -2,7 +2,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=2.0cm]{geometry}
+\usepackage[margin=1.85cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
@@ -14,7 +14,7 @@
 \usepackage{caption}
 
 \captionsetup{font=small,labelfont=bf,skip=5pt}
-\setlength{\parskip}{5pt}
+\setlength{\parskip}{3.5pt}
 \setlength{\parindent}{0pt}
 
 \hypersetup{
@@ -132,7 +132,7 @@ User-$k$NN thresh & $|w|>0.2$ & $0.7492$ & $0.9689$ & $81.76$ & Item-$k$NN $l$ &
 \subsection{Choices Where the Papers Are Silent}
 Every paper leaves a few implementation details open. We documented five explicit choices:
 \begin{enumerate}[noitemsep,topsep=2pt]
-    \item \textbf{Minimum co-rated overlap:} User Pearson/Spearman and item Pearson require at least 2 co-rated entries ($|I_{a,u}| \ge 2$ or $|U_{i,j}| \ge 2$) so single-item pairs cannot produce spurious $\pm 1.0$ correlations.
+    \item \textbf{Minimum co-rated overlap \& Pearson centering:} User Pearson/Spearman and item Pearson require at least 2 co-rated entries ($|I_{a,u}| \ge 2$ or $|U_{i,j}| \ge 2$) so single-item pairs cannot produce spurious $\pm 1.0$ correlations. For user and item Pearson, means ($\bar{r}_u$, $\bar{r}_i$) are computed over all training ratings while denominator norms sum strictly over co-rated entries so correlations remain in $[-1, 1]$.
     \item \textbf{Co-rated Spearman ranking:} In \texttt{user\_knn.py}, ranks and rank means are computed strictly over the co-rated items $I_{a,u}$ for each user pair (with 1-based average tie-breaking), matching Herlocker et al.\ (Eq.~3).
     \item \textbf{Negative weights in User-$k$NN:} Neighbours are ranked by $|w_{a,u}|$ and predictions divide by $\sum |w_{a,u}|$, allowing negatively correlated users to contribute inverted deviations.
     \item \textbf{Adjusted cosine norm (full vs.\ co-rated):} Sarwar et al.\ (Sec.~3.1.3) write the denominator over co-rated users $U_{i,j}$, which can inflate similarity to $\pm 1.0$ when two movies share only 2--3 raters. By default we use full-vector norms over all raters of each item, and in Section~\ref{sec:sarwar} we test both variants head-to-head.
@@ -143,7 +143,7 @@ Every paper leaves a few implementation details open. We documented five explici
 Our default User-$k$NN uses Pearson similarity, $n/50$ significance weighting, \textit{best-30} neighbours, and deviation-from-mean normalization. At $x=0.8$, it reaches $\text{MAE} = 0.7290 \pm 0.0017$ ($\text{RMSE} = 0.9365$, coverage $99.82\%$), landing comfortably inside the $0.72$--$0.75$ sanity-check window.
 
 \subsection{User Similarity (H1) and Significance Weighting (H2)}
-In \textbf{H1}, Pearson ($0.7290$) and Spearman ($0.7331$) perform very similarly (a $0.0041$ gap, only slightly above the $\sim 0.0017$ seed std), and both clearly beat Raw Cosine ($0.7397$) by $0.0066$--$0.0107$ MAE. That matches Herlocker et al.'s finding that rank correlation performs on par with Pearson on discrete 1--5 ratings.
+In \textbf{H1}, Pearson ($0.7290$) and Spearman ($0.7331$) perform very similarly (a $0.0041$ gap, only slightly above the $\sim 0.0017$ seed std), and both clearly beat Raw Cosine ($0.7397$) by $0.0066$--$0.0107$ MAE. This agrees with Herlocker et al.\ (Fig.~3: Spearman $0.7678$ vs.\ Pearson $0.7687$ with \textit{best-50}): discrete 1--5 ratings contain many tied ranks so Spearman captures essentially the same monotonic agreement as Pearson, whereas Raw Cosine lacks user-mean centering and suffers from user rating-scale bias.
 
 In \textbf{H2}, turning on $n/50$ significance weighting drops Pearson MAE by $0.0184$ ($0.7474 \to 0.7290$) and Spearman MAE by $0.0210$ ($0.7542 \to 0.7331$). Just as Herlocker et al.\ emphasized, fixing small-overlap correlations gives nearly double the accuracy gain of switching similarity formulas! Interestingly, $n/50$ slightly \textit{hurts} Raw Cosine ($0.7365 \to 0.7397$). Why? Because Raw Cosine's full-vector L2 norm denominator already shrinks weights when two users share few co-rated items, so multiplying by $n/50$ double-penalizes small overlaps.
 
@@ -232,7 +232,7 @@ All     & $0.7378 \pm 0.0017$ & $0.9404 \pm 0.0033$ & $99.82 \pm 0.02$ & & & & \
 \subsection{Rating Normalization (H4) and Non-Personalized Baselines (H5)}
 In \textbf{H4}, skipping rating normalization (\textit{None}) produces a terrible MAE of $1.0500$. Not only do generous and harsh raters have different baselines, but multiplying raw 1--5 ratings by negative Pearson weights pulls predictions downward toward $0$ (then clipped to $1.0$). Subtracting each user's mean (\textit{deviation-from-mean}) immediately cuts MAE to $0.7290$, and \textit{z-score} improves it only slightly to $0.7251$ ($-0.0039$), confirming Herlocker et al.'s recommendation that deviation-from-mean gives almost all the benefit with less complexity.
 
-In \textbf{H5}, Herlocker's \textit{bias-from-mean} baseline achieves $0.7576$ MAE (right near the $\sim 0.76$ sanity target), easily beating \textit{item mean} ($0.8178$) and \textit{global mean} ($0.9494$) with $100\%$ coverage. Both personalized $k$NN engines beat bias-from-mean by roughly $0.028$ MAE at $x=0.8$.
+In \textbf{H5}, Herlocker's \textit{bias-from-mean} baseline achieves $0.7576$ MAE (right near the $\sim 0.76$ sanity target), easily beating \textit{item mean} ($0.8178$) and \textit{global mean} ($0.9494$) with $100\%$ coverage; both personalized $k$NN engines beat bias-from-mean by roughly $0.028$ MAE at $x=0.8$. This agrees with Herlocker et al.\ (Fig.~10: $0.7982$ vs.\ $0.8277$), because adding the active user's baseline $\bar{r}_a$ to the item's average deviation removes systematic user generosity or severity bias that item averages ignore.
 
 \begin{table}[H]
 \centering
@@ -370,22 +370,20 @@ $l=100$ & $0.7383 \pm 0.0006$ & $0.9555 \pm 0.0002$ & $98.67 \pm 0.01$ & & & & \
 
 \begin{figure}[H]
 \centering
-\begin{minipage}{0.49\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig_S3_density_sweep.png}
-    \caption{S3: Density sweep with No-Sig.\ control.}
-    \label{fig:s3}
-\end{minipage}\hfill
-\begin{minipage}{0.49\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig_S4_model_size.png}
-    \caption{S4: Model size $l$ vs.\ MAE and coverage.}
-    \label{fig:s4}
-\end{minipage}
+\includegraphics[width=0.82\textwidth]{figures/fig_S3_density_sweep.png}
+\caption{S3: Density sweep with No-Sig.\ control.}
+\label{fig:s3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.50\textwidth]{figures/fig_S4_model_size.png}
+\caption{S4: Model size $l$ vs.\ MAE and coverage.}
+\label{fig:s4}
 \end{figure}
 
 \subsection{\texorpdfstring{Qualitative Check: Top-$N$ Recommendations for User 1 (Stage 6)}{Qualitative Check: Top-N Recommendations for User 1 (Stage 6)}}
-While MAE measures rating accuracy, checking actual top-$N$ lists (from the notebook's Top-10 demo on seed~1, $x=0.8$) reveals how both engines behave in practice. User-$k$NN's top-6 picks for User~1 are all clipped at $5.0$ (\textit{A Great Day in Harlem}, \textit{Hearts and Minds}, \textit{The Saint of Fort Washington}, \textit{Tough and Deadly}, \textit{Santa with Muscles}, and \textit{Someone Else's America})---obscure titles where as few as 1 to a handful of neighbours gave 5 stars. Item-$k$NN's top-5 (\textit{Entertaining Angels} at $5.000$, \textit{Pather Panchali} at $4.658$, \textit{Six Degrees of Separation} at $4.619$, \textit{Dead Man Walking} at $4.611$, \textit{Gaslight} at $4.605$) includes better-known titles toward the bottom of the list, yet its \#1 pick (\textit{Entertaining Angels}, only $1$ rating in MovieLens-100K, $5.0$) and \#2 pick (\textit{Pather Panchali}, $8$ ratings) show that Item-$k$NN without a minimum support threshold suffers from the same sparse-support $5.000$ artefact.
+While MAE measures rating accuracy, checking actual top-$N$ lists (from the notebook's Top-10 demo on seed~1, $x=0.8$) reveals how both engines behave in practice. User-$k$NN's top-6 picks for User~1 are all clipped at $5.0$ (\textit{Great Day in Harlem, A}, \textit{Hearts and Minds}, \textit{Saint of Fort Washington, The}, \textit{Tough and Deadly}, \textit{Santa with Muscles}, and \textit{Someone Else's America})---obscure titles where as few as 1 to a handful of neighbours gave 5 stars. Item-$k$NN's top-5 (\textit{Entertaining Angels} at $5.000$, \textit{Pather Panchali} at $4.658$, \textit{Six Degrees of Separation} at $4.619$, \textit{Dead Man Walking} at $4.611$, \textit{Gaslight} at $4.605$) includes better-known titles toward the bottom of the list, yet its \#1 pick (\textit{Entertaining Angels}, only $1$ rating in MovieLens-100K, $5.0$) and \#2 pick (\textit{Pather Panchali}, $8$ ratings) show that Item-$k$NN without a minimum support threshold suffers from the same sparse-support $5.000$ artefact.
 
 \section{Paper vs.\ Ours Comparison, Limitations, and Conclusion}
 Tables~\ref{tab:paper_herlocker} and \ref{tab:paper_sarwar} summarize all nine experiments against the original papers.
@@ -425,7 +423,7 @@ H5 & Bias-from-mean $>$ item mean & Bias-from-mean ($0.7576$) $>$ item mean ($0.
 S1 & Adjusted cosine clearly best & Adj.\ Cos ($0.7302$, $99.82\%$) $>$ Pure Cos ($0.7701$, $99.82\%$) $>$ Pearson ($0.8389$, $99.51\%$) & \textbf{Yes} \\
 S2 & Improves up to $k\approx 30$, then flat & Best at $k=20$ ($0.7286$), rises slightly to $0.7390$ at $k=200$ (all $99.82\%$ cov.) & \textbf{Partial} \\
 S3 & Item $>$ User at every $x$ & User ($n/50$) $>$ Item for $x \le 0.5$ ($\ge 94.72\%$); tied at $0.8$ ($99.82\%$); No-Sig.\ loses all $x$ & \textbf{No} (vs.\ $n/50$) \\
-S4 & Small $l$ almost as accurate & $l=25$ MAE $0.7572$ ($+0.027$) and coverage drops to $86.65\%$ & \textbf{Partial} \\
+S4 & Small $l$ almost as accurate & $l=25$ MAE $0.7572$ ($+0.0271$) and coverage drops to $86.65\%$ & \textbf{Partial} \\
 \bottomrule
 \end{tabular}%
 }

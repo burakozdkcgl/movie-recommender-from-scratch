@@ -9,7 +9,6 @@ creating leak-free random train/test splits.
 
 from __future__ import annotations
 
-import os
 import ssl
 import urllib.request
 import zipfile

@@ -62,8 +62,6 @@ class NonPersonalizedBaselineRecommender:
             raise ValueError("Training rating matrix contains no ratings.")
         self.global_mean_ = float(np.nanmean(train_rating_matrix))
 
-        num_users, num_items = train_rating_matrix.shape
-
         # Compute per-user means; users with zero training ratings fall back to global mean.
         user_counts = rated_mask.sum(axis=1)
         user_sums = np.nansum(train_rating_matrix, axis=1)

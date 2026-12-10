@@ -119,7 +119,7 @@ def build_experiment_specs() -> List[
                 (
                     {"strategy": "threshold", "parameter": f"|w| > {t:.1f}"},
                     0.8,
-                    f"user_h3_thresh_{t:.1f}",
+                    "user_h3_bestn_None" if t == 0.0 else f"user_h3_thresh_{t:.1f}",
                     lambda tau=t: UserBasedCollaborativeFilteringEngine(
                         neighbour_selection="threshold", similarity_threshold=tau
                     ),
