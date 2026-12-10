@@ -12,7 +12,7 @@
 
 \input{student-info.tex}
 
-\title[Reproducing Herlocker '99 \& Sarwar '01]{Reproducing Two Classic Collaborative-Filtering Papers on MovieLens-100K}
+\title[\texorpdfstring{Reproducing Herlocker '99 \& Sarwar '01}{Reproducing Herlocker 99 and Sarwar 01}]{Reproducing Two Classic Collaborative-Filtering Papers on MovieLens-100K}
 \subtitle{Herlocker et al.\ (SIGIR 1999) \& Sarwar et al.\ (WWW 2001)}
 \author[\StudentShortAuthors]{\StudentOneName{} (\texttt{\StudentOneNumber}) \\ \StudentTwoName{} (\texttt{\StudentTwoNumber})}
 \institute[DAP]{Data Acquisition and Processing --- Term Project}
@@ -27,6 +27,7 @@
 \begin{frame}{What We Built \& How We Tested It}
 \begin{columns}
 \begin{column}{0.52\textwidth}
+\small
 \textbf{From scratch in NumPy / pandas (no CF libraries):}
 \begin{itemize}
     \item Clean, leak-free pipeline on \textbf{MovieLens-100K} (943 users, 1,682 films, 100k ratings, 93.70\% sparse; blanks kept as \texttt{NaN}).
@@ -34,7 +35,7 @@
     \item Tunable \textbf{Item-$k$NN} (Sarwar et al.\ 2001).
     \item 3 baselines: Global Mean, Item Mean, Bias-from-Mean.
 \end{itemize}
-\vspace{0.2cm}
+\vspace{0.15cm}
 \textbf{Protocol:} Change 1 component at a time across \textbf{3 seeds (1, 2, 3)}; report \textbf{MAE} and \textbf{Coverage (\%)} (with \textbf{RMSE} in report/notebook). Hyperparameters checked on an internal 80/20 validation split.
 \end{column}
 \begin{column}{0.46\textwidth}

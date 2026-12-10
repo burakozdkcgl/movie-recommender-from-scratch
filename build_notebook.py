@@ -424,7 +424,8 @@ display(val_df.round(4))
 
 s4_diag = analyze_s4_coverage_loss(ratings_df, num_users, num_items, model_size_l=25, seed=1)
 print("=== S4 Coverage Loss Diagnostic (l=25, Seed 1) ===")
-print(s4_diag)
+import json
+print(json.dumps(s4_diag, indent=2))
         """
     )
     md(

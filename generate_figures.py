@@ -159,10 +159,10 @@ def plot_bar_with_error_bars(
                 ax.text(
                     bar.get_x() + bar.get_width() / 2,
                     val + err + 0.004,
-                    f"{val:.3f}",
+                    f"{val:.4f}",
                     ha="center",
                     va="bottom",
-                    fontsize=7.5,
+                    fontsize=7.0,
                 )
         ax.set_xticks(x)
         ax.set_xticklabels(groups)
