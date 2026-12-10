@@ -45,9 +45,9 @@
 \toprule
 \textbf{Model ($x=0.8$, 3 seeds)} & \textbf{MAE $\pm$ std} & \textbf{Cov.} \\
 \midrule
-Global Mean & $0.9494 \pm 0.0009$ & $100\%$ \\
-Item Mean & $0.8178 \pm 0.0006$ & $100\%$ \\
-Bias-from-Mean & $0.7576 \pm 0.0006$ & $100\%$ \\
+Global Mean & $0.9494 \pm 0.0009$ & $100.00\%$ \\
+Item Mean & $0.8178 \pm 0.0006$ & $100.00\%$ \\
+Bias-from-Mean & $0.7576 \pm 0.0006$ & $100.00\%$ \\
 \midrule
 User-$k$NN (default) & $\mathbf{0.7290 \pm 0.0017}$ & $99.82\%$ \\
 Item-$k$NN (default) & $\mathbf{0.7302 \pm 0.0020}$ & $99.82\%$ \\
@@ -77,8 +77,8 @@ Item-$k$NN (default) & $\mathbf{0.7302 \pm 0.0020}$ & $99.82\%$ \\
 \end{columns}
 \vspace{0.2cm}
 \begin{itemize}
-    \item \textbf{H1:} Pearson ($0.7290$) $\approx$ Spearman ($0.7299$) $>$ Raw Cosine ($0.7397$) \textit{(all $99.82\%$ cov.)}.
-    \item \textbf{H2:} $n/50$ improves Pearson by $-0.0184$ (bigger than H1's gap!), but slightly hurts Raw Cosine ($0.7365 \to 0.7397$; its full-vector norm already penalizes small overlap).
+    \item \textbf{H1:} Pearson ($0.7290$) $\approx$ Spearman ($0.7331$) $>$ Raw Cosine ($0.7397$) \textit{(all $99.82\%$ cov.)}.
+    \item \textbf{H2:} $n/50$ improves Pearson by $-0.0184$ (bigger than H1's gap!), but slightly hurts Raw Cosine ($0.7365 \to 0.7397$; its full-vector norm already penalizes small overlap; \textit{all $99.82\%$ cov.}).
     \item \textbf{H4:} Deviation-from-mean ($0.7290$) crushes raw weighted avg ($1.0500$); z-score ($0.7251$) adds only $0.0039$ \textit{(all $99.82\%$ cov.)}.
 \end{itemize}
 \end{frame}
@@ -142,15 +142,15 @@ Item-$k$NN (default) & $\mathbf{0.7302 \pm 0.0020}$ & $99.82\%$ \\
 \toprule
 \textbf{Exp} & \textbf{Paper Finding} & \textbf{Our Finding (3-seed mean)} & \textbf{Holds?} \\
 \midrule
-H1 & Spearman $\approx$ Pearson $>$ Cosine & $0.7299 \approx 0.7290 > 0.7397$ & Yes \\
-H2 & $n/50$ gives large gain & $-0.0184$ on Pearson (hurts Cosine $+0.0032$) & Yes* \\
+H1 & Spearman $\approx$ Pearson $>$ Cosine & $0.7331 \approx 0.7290 > 0.7397$ ($99.82\%$ cov.) & Yes \\
+H2 & $n/50$ gives large gain & $-0.0184$ on Pearson (hurts Cosine $+0.0032$; $99.82\%$ cov.) & Yes* \\
 H3 & Best-$n$ wins; threshold loses cov. & $k=30$: $0.7290$ ($99.82\%$); $|w|>0.5$: $0.7802$ ($34.14\%$) & Yes \\
-H4 & Dev-from-mean $\gg$ none; z-score $\approx$ & $0.7290 \ll 1.0500$; z-score $0.7251$ & Yes \\
-H5 & Bias-from-mean $>$ Item mean & $0.7576 > 0.8178$ (Global $0.9494$) & Yes \\
+H4 & Dev-from-mean $\gg$ none; z-score $\approx$ & $0.7290 \ll 1.0500$; z-score $0.7251$ ($99.82\%$ cov.) & Yes \\
+H5 & Bias-from-mean $>$ Item mean & $0.7576 > 0.8178$ (Global $0.9494$; $100\%$ cov.) & Yes \\
 \midrule
-S1 & Adjusted cosine best & Adj.\ Cos $0.7302 >$ Cos $0.7701 >$ Pearson $0.8389$ & Yes \\
-S2 & Improves to $k\approx 30$, then flat & Best at $k=20$ ($0.7286$), rises slightly to $0.7390$ & Partial \\
-S3 & Item $>$ User at every $x$ & User ($n/50$) $>$ Item for $x \le 0.5$; No-Sig.\ User loses all $x$ & \textbf{No} \\
+S1 & Adjusted cosine best & Adj.\ Cos $0.7302 >$ Cos $0.7701 >$ Pearson $0.8389$ ($\ge 99.51\%$) & Yes \\
+S2 & Improves to $k\approx 30$, then flat & Best at $k=20$ ($0.7286$), rises slightly to $0.7390$ ($99.82\%$) & Partial \\
+S3 & Item $>$ User at every $x$ & User ($n/50$) $>$ Item for $x \le 0.5$ ($\ge 94.72\%$); No-Sig.\ loses all & \textbf{No} \\
 S4 & Small $l$ almost as accurate & $l=25$: MAE $0.7572$, but coverage $= 86.65\%$ & Partial \\
 \bottomrule
 \end{tabular}

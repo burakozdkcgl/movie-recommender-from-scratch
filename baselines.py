@@ -58,6 +58,8 @@ class NonPersonalizedBaselineRecommender:
         self : NonPersonalizedBaselineRecommender
         """
         rated_mask = ~np.isnan(train_rating_matrix)
+        if not np.any(rated_mask):
+            raise ValueError("Training rating matrix contains no ratings.")
         self.global_mean_ = float(np.nanmean(train_rating_matrix))
 
         num_users, num_items = train_rating_matrix.shape

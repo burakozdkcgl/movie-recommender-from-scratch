@@ -113,6 +113,8 @@ class UserBasedCollaborativeFilteringEngine:
         """
         self.rating_matrix_ = train_rating_matrix.astype(np.float64, copy=True)
         self.rated_mask_ = ~np.isnan(self.rating_matrix_)
+        if not np.any(self.rated_mask_):
+            raise ValueError("Training rating matrix contains no ratings.")
         num_users, num_items = self.rating_matrix_.shape
 
         global_mean = float(np.nanmean(self.rating_matrix_))
@@ -159,26 +161,7 @@ class UserBasedCollaborativeFilteringEngine:
         if self.similarity_kind == "pearson":
             W = self._compute_corated_pearson_matrix(centered, mask_float)
         elif self.similarity_kind == "spearman":
-            # Note: Ranks are computed once globally per user across all of that user's
-            # training ratings (with average tie-breaking), rather than re-ranking
-            # separately for each co-rated user pair.
-            rank_matrix = np.full((num_users, num_items), np.nan, dtype=np.float64)
-            for u in range(num_users):
-                u_mask = self.rated_mask_[u]
-                if np.any(u_mask):
-                    rank_matrix[u, u_mask] = _compute_average_ranks_1d(
-                        self.rating_matrix_[u, u_mask]
-                    )
-            rank_counts = self.rated_mask_.sum(axis=1)
-            rank_means = np.where(
-                rank_counts > 0,
-                np.nansum(rank_matrix, axis=1) / np.maximum(rank_counts, 1),
-                0.0,
-            )
-            rank_centered = np.where(
-                self.rated_mask_, rank_matrix - rank_means[:, np.newaxis], 0.0
-            )
-            W = self._compute_corated_pearson_matrix(rank_centered, mask_float)
+            W = self._compute_corated_spearman_matrix()
         elif self.similarity_kind == "cosine":
             # Raw cosine uses full-vector L2 norms over all rated items per user
             # (unlike co-rated Pearson/Spearman, which require corated_counts >= 2).
@@ -233,6 +216,78 @@ class UserBasedCollaborativeFilteringEngine:
             where=valid,
         )
         return np.clip(W, -1.0, 1.0)
+
+    def _compute_corated_spearman_matrix(self) -> np.ndarray:
+        """
+        Compute exact co-rated Spearman rank correlation across all user pairs
+        (Herlocker et al. 1999, Eq. 3), ranking and centering strictly over the
+        co-rated items `I_{a,u}` for each pair `(a, u)` with `|I_{a,u}| >= 2`.
+        """
+        assert self.rating_matrix_ is not None
+        assert self.rated_mask_ is not None
+        assert self.corated_counts_ is not None
+
+        num_users = self.rating_matrix_.shape[0]
+        W = np.zeros((num_users, num_users), dtype=np.float64)
+        unique_vals = np.unique(self.rating_matrix_[self.rated_mask_])
+
+        if len(unique_vals) <= 32:
+            for a in range(num_users):
+                a_items = np.flatnonzero(self.rated_mask_[a])
+                if len(a_items) < 2:
+                    continue
+                u_cand = np.flatnonzero(self.corated_counts_[a, a + 1 :] >= 2) + (a + 1)
+                if len(u_cand) == 0:
+                    continue
+
+                a_vals = self.rating_matrix_[a, a_items]
+                um = self.rated_mask_[u_cand][:, a_items]
+                uv = np.where(um, self.rating_matrix_[u_cand][:, a_items], 0.0)
+                n_co = um.sum(axis=1, keepdims=True)
+                mean_r = 0.5 * (n_co + 1.0)
+
+                ra = np.zeros_like(uv)
+                ru = np.zeros_like(uv)
+                lt_a = np.zeros(len(u_cand), dtype=np.float64)
+                lt_u = np.zeros(len(u_cand), dtype=np.float64)
+
+                for v in unique_vals:
+                    a_is_v = (a_vals == v)[None, :] & um
+                    cnt_a = a_is_v.sum(axis=1)
+                    rank_a = lt_a + 0.5 * (cnt_a + 1.0)
+                    ra = np.where(a_is_v, rank_a[:, None], ra)
+                    lt_a += cnt_a
+
+                    u_is_v = (uv == v) & um
+                    cnt_u = u_is_v.sum(axis=1)
+                    rank_u = lt_u + 0.5 * (cnt_u + 1.0)
+                    ru = np.where(u_is_v, rank_u[:, None], ru)
+                    lt_u += cnt_u
+
+                ra = np.where(um, ra - mean_r, 0.0)
+                ru = np.where(um, ru - mean_r, 0.0)
+                num = np.sum(ra * ru, axis=1)
+                den = np.sqrt(np.sum(ra ** 2, axis=1) * np.sum(ru ** 2, axis=1))
+                w = np.divide(num, den, out=np.zeros(len(u_cand)), where=den > 1e-12)
+                w = np.clip(w, -1.0, 1.0)
+                W[a, u_cand] = w
+                W[u_cand, a] = w
+        else:
+            for a in range(num_users):
+                u_cand = np.flatnonzero(self.corated_counts_[a, a + 1 :] >= 2) + (a + 1)
+                for u in u_cand:
+                    co_mask = self.rated_mask_[a] & self.rated_mask_[u]
+                    ra = _compute_average_ranks_1d(self.rating_matrix_[a, co_mask])
+                    ru = _compute_average_ranks_1d(self.rating_matrix_[u, co_mask])
+                    ra_c = ra - ra.mean()
+                    ru_c = ru - ru.mean()
+                    den = float(np.sqrt(np.sum(ra_c ** 2) * np.sum(ru_c ** 2)))
+                    if den > 1e-12:
+                        w = float(np.clip(np.sum(ra_c * ru_c) / den, -1.0, 1.0))
+                        W[a, u] = w
+                        W[u, a] = w
+
+        return W
 
     def predict_batch(
         self,
@@ -342,5 +397,5 @@ class UserBasedCollaborativeFilteringEngine:
         valid_mask = ~np.isnan(preds)
         valid_items = unrated_items[valid_mask]
         valid_preds = preds[valid_mask]
-        order = np.argsort(-valid_preds)[:top_n]
+        order = np.argsort(-valid_preds, kind="mergesort")[:top_n]
         return [(int(valid_items[idx]), float(valid_preds[idx])) for idx in order]

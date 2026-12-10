@@ -140,7 +140,7 @@ plot_movielens_eda(ratings_df, save_path="figures/fig0_eda.png", show=True)
     # Stage 4-6: Transform, Reduce, Recommend
     # ------------------------------------------------------------------
     md(
-        """
+        r"""
 ## Stage 4–6 · Transform, Reduce, and Recommend
 
 - **Stage 4 (Transform):** User-mean centering, z-score standardization, and $n/50$ significance weighting.
@@ -160,6 +160,7 @@ train_demo, _ = create_random_train_test_split(ratings_df, 0.8, random_seed=1)
 M_demo = build_zero_indexed_rating_matrix(
     train_demo, num_users, num_items, user_id_to_idx=user_id_to_idx, item_id_to_idx=item_id_to_idx
 )
+print(f"Missing entries in M_demo kept as NaN: {np.isnan(M_demo).sum():,} / {M_demo.size:,} ({100.0 * np.isnan(M_demo).mean():.2f}%)")
 title_lookup = dict(zip(movies_df["item_id"], movies_df["title"]))
 
 user_demo = UserBasedCollaborativeFilteringEngine().fit(M_demo)
@@ -184,7 +185,7 @@ for rank, (item_idx, score) in enumerate(item_demo.recommend_top_n_for_user(demo
 ## Stage 7 · Evaluate: Multi-Seed Evaluation Harness and Experiments H1–H5 & S1–S4
 
 We reuse the exact `build_experiment_specs()` and `run_spec_table()` definitions from `run_all_experiments.py` (with `(model_key, x)` result caching), plus:
-- **Spearman note:** `UserBasedCollaborativeFilteringEngine` computes Spearman ranks once per user across all of that user's training ratings rather than re-ranking per co-rated pair.
+- **Co-rated Spearman:** `UserBasedCollaborativeFilteringEngine` computes Spearman ranks and rank means strictly over co-rated items per user pair (Herlocker et al. 1999, Eq. 3).
 - **Internal validation split:** Hyperparameters (`k`, `tau`, `l`) are checked on an 80/20 split of the training set (`seed=1`) without touching the test set.
 - **S3 control & S1 norm ablation:** Includes `significance_weighting="none"` in S3 and `full` vs `corated` norms in S1.
         """
@@ -230,7 +231,7 @@ plot_bar_with_error_bars(
 ### H1 · User Similarity — Findings & Comparison
 
 - **Paper's finding (Herlocker et al., 1999):** Spearman rank correlation performs on par with Pearson correlation (0.7678 vs. 0.7687 MAE with best-50), and both outperform vector cosine similarity.
-- **Our finding:** Pearson (`0.7290 ± 0.0017`, `99.82%` cov.) and Spearman (`0.7299 ± 0.0014`, `99.82%` cov.) are essentially tied within 3-seed noise, and both clearly beat Raw Cosine (`0.7397 ± 0.0000`, `99.82%` cov.).
+- **Our finding:** Pearson (`0.7290 ± 0.0017`, `99.82%` cov.) and Spearman (`0.7331 ± 0.0013`, `99.82%` cov.) perform very similarly, and both clearly beat Raw Cosine (`0.7397 ± 0.0000`, `99.82%` cov.).
 - **Why they agree:** Discrete 1–5 star ratings contain many tied ranks, so Spearman captures essentially the same monotonic agreement as Pearson, while Raw Cosine lacks user-mean centering and therefore suffers from user rating-scale bias.
         """
     )
@@ -251,11 +252,11 @@ plot_bar_with_error_bars(
         """
     )
     md(
-        """
+        r"""
 ### H2 · Significance Weighting — Findings & Comparison
 
 - **Paper's finding (Herlocker et al., 1999):** Multiplying correlations by $n/50$ when $|I_{a,u}| < 50$ produces a large accuracy gain — larger than switching similarity metrics.
-- **Our finding:** $n/50$ reduces Pearson MAE by `0.0184` (`0.7474 -> 0.7290`) and Spearman MAE by `0.0197` (`0.7495 -> 0.7299`, both at `99.82%` cov.), nearly double H1's `0.0107` gap; however, it slightly hurts Raw Cosine (`0.7365 -> 0.7397`).
+- **Our finding:** $n/50$ reduces Pearson MAE by `0.0184` (`0.7474 -> 0.7290`) and Spearman MAE by `0.0210` (`0.7542 -> 0.7331`, both at `99.82%` cov.), nearly double H1's `0.0107` gap; however, it slightly hurts Raw Cosine (`0.7365 -> 0.7397`).
 - **Why they agree/differ:** For Pearson and Spearman, $n/50$ successfully down-weights spurious $\pm 1.0$ correlations from tiny overlaps; for Raw Cosine, the full-vector L2 norm denominator already shrinks small-overlap weights, so multiplying by $n/50$ double-penalizes them.
         """
     )
@@ -283,7 +284,7 @@ plot_dual_axis_mae_and_coverage(
         """
     )
     md(
-        """
+        r"""
 ### H3 · Neighbour Selection (Best-$n$ vs. Thresholding) — Findings & Comparison
 
 - **Paper's finding (Herlocker et al., 1999):** *Best-$n$* wins overall by maintaining high coverage (`99.8%`), whereas high correlation thresholds (`|w| > 0.5`) lose most coverage (`19.6%`).
@@ -329,7 +330,7 @@ plot_bar_with_error_bars(
         """
     )
     md(
-        """
+        r"""
 ### H5 · Non-Personalized Baselines — Findings & Comparison
 
 - **Paper's finding (Herlocker et al., 1999):** Bias-from-mean (`0.7982`) clearly beats item average (`0.8277`).
@@ -353,7 +354,7 @@ plot_bar_with_error_bars(
         """
     )
     md(
-        """
+        r"""
 ### S1 · Item Similarity — Findings & Comparison
 
 - **Paper's finding (Sarwar et al., 2001):** Adjusted cosine clearly outperforms pure cosine and item-mean Pearson correlation.
@@ -376,7 +377,7 @@ plot_dual_axis_mae_and_coverage(
         """
     )
     md(
-        """
+        r"""
 ### S2 · Item Neighbourhood Size — Findings & Comparison
 
 - **Paper's finding (Sarwar et al., 2001):** Weighted-sum Item-$k$NN improves up to $k \approx 30$ and then stays flat.
@@ -400,7 +401,7 @@ plot_multi_line_comparison(
         """
     )
     md(
-        """
+        r"""
 ### S3 · Item vs. User Across Density — Findings & Comparison
 
 - **Paper's finding (Sarwar et al., 2001):** Item-based CF outperforms user-based CF at every training density $x \in \{0.2, 0.3, 0.5, 0.8, 0.9\}$.
@@ -433,7 +434,7 @@ print(json.dumps(s4_diag, indent=2))
         """
     )
     md(
-        """
+        r"""
 ### S4 · Model Size $l$ — Findings & Comparison
 
 - **Paper's finding (Sarwar et al., 2001):** Retaining only a small model size ($l=25$ or $50$) achieves nearly the same MAE as the full item-item matrix.

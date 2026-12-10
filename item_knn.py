@@ -76,6 +76,8 @@ class ItemBasedCollaborativeFilteringEngine:
         """
         self.rating_matrix_ = train_rating_matrix.astype(np.float64, copy=True)
         self.rated_mask_ = ~np.isnan(self.rating_matrix_)
+        if not np.any(self.rated_mask_):
+            raise ValueError("Training rating matrix contains no ratings.")
         num_users, num_items = self.rating_matrix_.shape
         mask_float = self.rated_mask_.astype(np.float64)
 
@@ -269,5 +271,5 @@ class ItemBasedCollaborativeFilteringEngine:
         valid_mask = ~np.isnan(preds)
         valid_items = unrated_items[valid_mask]
         valid_preds = preds[valid_mask]
-        order = np.argsort(-valid_preds)[:top_n]
+        order = np.argsort(-valid_preds, kind="mergesort")[:top_n]
         return [(int(valid_items[idx]), float(valid_preds[idx])) for idx in order]

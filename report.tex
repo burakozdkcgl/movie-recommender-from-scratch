@@ -5,6 +5,7 @@
 \usepackage[margin=2.0cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{hyperref}
@@ -25,7 +26,7 @@
 
 \input{student-info.tex}
 
-\title{\textbf{Reproducing Herlocker et al.\ (1999) and Sarwar et al.\ (2001)\\on MovieLens-100K}}
+\title{\textbf{Reproducing Herlocker et al.\ (1999)\\and Sarwar et al.\ (2001) on MovieLens-100K}}
 \author{\StudentOneName{} (\texttt{\StudentOneNumber}) \quad \& \quad \StudentTwoName{} (\texttt{\StudentTwoNumber}) \\ Data Acquisition and Processing --- Term Project}
 \date{December 2026}
 
@@ -60,7 +61,8 @@ Our pipeline (\texttt{data\_pipeline.py}) automatically downloads \texttt{ml-100
 \caption{MovieLens-100K descriptive statistics after cleaning.}
 \label{tab:dataset}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{ll|ll}
 \toprule
 \textbf{Property} & \textbf{Value} & \textbf{Property} & \textbf{Value} \\
@@ -70,7 +72,8 @@ Total ratings & 100,000 & Ratings per film (min / med / max) & 1 / 27 / 583 \\
 Matrix sparsity & 93.70\% & Global mean $\pm$ std & $3.5299 \pm 1.1257$ \\
 Duplicates / out-of-range & 0 / 0 & Rating distribution (1--5 stars) & 6.1k / 11.4k / 27.1k / 34.2k / 21.2k \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 As Table~\ref{tab:dataset} and Figure~\ref{fig:eda} show, the matrix is $93.70\%$ empty, and ratings are heavily skewed toward 3--4 stars (over $61\%$ of all ratings). Even more importantly for neighbourhood methods, film popularity has a steep long tail: half of all movies have 27 or fewer ratings (some have just 1), while the most popular movie has 583.
@@ -110,7 +113,8 @@ Following Sarwar et al.\ (Sec.~4.2.1), we never tune hyperparameters on the test
 \caption{Internal validation split check (selected configurations; seed 1, 80/20 of training data; test set untouched).}
 \label{tab:val}
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llccc|llccc}
 \toprule
 \textbf{Family} & \textbf{Param} & \textbf{MAE} & \textbf{RMSE} & \textbf{Cov (\%)} & \textbf{Family} & \textbf{Param} & \textbf{MAE} & \textbf{RMSE} & \textbf{Cov (\%)} \\
@@ -121,14 +125,15 @@ User-$k$NN best-$n$ & $k=30$ & $\mathbf{0.7432}$ & $0.9485$ & $99.69$ & Item-$k$
 User-$k$NN best-$n$ & $k=50$ & $0.7444$ & $0.9483$ & $99.69$ & Item-$k$NN $l$ & $l=50$ & $0.7704$ & $1.0050$ & $92.46$ \\
 User-$k$NN thresh & $|w|>0.2$ & $0.7492$ & $0.9689$ & $81.76$ & Item-$k$NN $l$ & $l=100$ & $0.7563$ & $0.9760$ & $97.87$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \subsection{Choices Where the Papers Are Silent}
 Every paper leaves a few implementation details open. We documented five explicit choices:
 \begin{enumerate}[noitemsep,topsep=2pt]
     \item \textbf{Minimum co-rated overlap:} User Pearson/Spearman and item Pearson require at least 2 co-rated entries ($|I_{a,u}| \ge 2$ or $|U_{i,j}| \ge 2$) so single-item pairs cannot produce spurious $\pm 1.0$ correlations.
-    \item \textbf{Spearman global ranking:} In \texttt{user\_knn.py}, each user's training ratings are converted to 1-based average ranks once across all their training items rather than re-ranking separately for each user pair.
+    \item \textbf{Co-rated Spearman ranking:} In \texttt{user\_knn.py}, ranks and rank means are computed strictly over the co-rated items $I_{a,u}$ for each user pair (with 1-based average tie-breaking), matching Herlocker et al.\ (Eq.~3).
     \item \textbf{Negative weights in User-$k$NN:} Neighbours are ranked by $|w_{a,u}|$ and predictions divide by $\sum |w_{a,u}|$, allowing negatively correlated users to contribute inverted deviations.
     \item \textbf{Adjusted cosine norm (full vs.\ co-rated):} Sarwar et al.\ (Sec.~3.1.3) write the denominator over co-rated users $U_{i,j}$, which can inflate similarity to $\pm 1.0$ when two movies share only 2--3 raters. By default we use full-vector norms over all raters of each item, and in Section~\ref{sec:sarwar} we test both variants head-to-head.
     \item \textbf{Positive item weights \& rating clipping:} Item-$k$NN keeps only $s_{i,j} > 0$, and all predicted ratings are clipped to MovieLens bounds $[1.0, 5.0]$.
@@ -138,9 +143,9 @@ Every paper leaves a few implementation details open. We documented five explici
 Our default User-$k$NN uses Pearson similarity, $n/50$ significance weighting, \textit{best-30} neighbours, and deviation-from-mean normalization. At $x=0.8$, it reaches $\text{MAE} = 0.7290 \pm 0.0017$ ($\text{RMSE} = 0.9365$, coverage $99.82\%$), landing comfortably inside the $0.72$--$0.75$ sanity-check window.
 
 \subsection{User Similarity (H1) and Significance Weighting (H2)}
-In \textbf{H1}, Pearson ($0.7290$) and Spearman ($0.7299$) perform practically identically---their $0.0009$ gap is smaller than the $0.0017$ seed standard deviation---and both clearly beat Raw Cosine ($0.7397$) by about $0.010$ MAE. That matches Herlocker et al.'s finding that rank correlation performs on par with Pearson on discrete 1--5 ratings.
+In \textbf{H1}, Pearson ($0.7290$) and Spearman ($0.7331$) perform very similarly (a $0.0041$ gap, only slightly above the $\sim 0.0017$ seed std), and both clearly beat Raw Cosine ($0.7397$) by $0.0066$--$0.0107$ MAE. That matches Herlocker et al.'s finding that rank correlation performs on par with Pearson on discrete 1--5 ratings.
 
-In \textbf{H2}, turning on $n/50$ significance weighting drops Pearson MAE by $0.0184$ ($0.7474 \to 0.7290$) and Spearman MAE by $0.0197$ ($0.7495 \to 0.7299$). Just as Herlocker et al.\ emphasized, fixing small-overlap correlations gives nearly double the accuracy gain of switching similarity formulas! Interestingly, $n/50$ slightly \textit{hurts} Raw Cosine ($0.7365 \to 0.7397$). Why? Because Raw Cosine's full-vector L2 norm denominator already shrinks weights when two users share few co-rated items, so multiplying by $n/50$ double-penalizes small overlaps.
+In \textbf{H2}, turning on $n/50$ significance weighting drops Pearson MAE by $0.0184$ ($0.7474 \to 0.7290$) and Spearman MAE by $0.0210$ ($0.7542 \to 0.7331$). Just as Herlocker et al.\ emphasized, fixing small-overlap correlations gives nearly double the accuracy gain of switching similarity formulas! Interestingly, $n/50$ slightly \textit{hurts} Raw Cosine ($0.7365 \to 0.7397$). Why? Because Raw Cosine's full-vector L2 norm denominator already shrinks weights when two users share few co-rated items, so multiplying by $n/50$ double-penalizes small overlaps.
 
 \begin{table}[H]
 \centering
@@ -149,15 +154,15 @@ In \textbf{H2}, turning on $n/50$ significance weighting drops Pearson MAE by $0
 \small
 \begin{tabular}{llccc}
 \toprule
-\textbf{Exp} & \textbf{Variant} & \textbf{MAE $\pm$ std} & \textbf{RMSE} & \textbf{Coverage (\%)} \\
+\textbf{Exp} & \textbf{Variant} & \textbf{MAE $\pm$ std} & \textbf{RMSE $\pm$ std} & \textbf{Coverage (\%)} \\
 \midrule
-H1 & Pearson ($n/50$) & $\mathbf{0.7290 \pm 0.0017}$ & $0.9365$ & $99.82$ \\
-H1 & Spearman ($n/50$) & $0.7299 \pm 0.0014$ & $0.9379$ & $99.82$ \\
-H1 & Raw Cosine ($n/50$) & $0.7397 \pm 0.0000$ & $0.9503$ & $99.82$ \\
+H1 & Pearson ($n/50$) & $\mathbf{0.7290 \pm 0.0017}$ & $0.9365 \pm 0.0036$ & $99.82 \pm 0.02$ \\
+H1 & Spearman ($n/50$) & $0.7331 \pm 0.0013$ & $0.9424 \pm 0.0031$ & $99.82 \pm 0.01$ \\
+H1 & Raw Cosine ($n/50$) & $0.7397 \pm 0.0000$ & $0.9503 \pm 0.0012$ & $99.82 \pm 0.02$ \\
 \midrule
-H2 & Pearson (None) & $0.7474 \pm 0.0021$ & $0.9520$ & $99.82$ \\
-H2 & Spearman (None) & $0.7495 \pm 0.0023$ & $0.9543$ & $99.82$ \\
-H2 & Raw Cosine (None) & $0.7365 \pm 0.0007$ & $0.9439$ & $99.82$ \\
+H2 & Pearson (None) & $0.7474 \pm 0.0021$ & $0.9520 \pm 0.0037$ & $99.82 \pm 0.02$ \\
+H2 & Spearman (None) & $0.7542 \pm 0.0020$ & $0.9604 \pm 0.0034$ & $99.82 \pm 0.01$ \\
+H2 & Raw Cosine (None) & $0.7365 \pm 0.0007$ & $0.9439 \pm 0.0014$ & $99.82 \pm 0.02$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -188,21 +193,24 @@ Weight thresholding tells the opposite story: at $\tau=0.3$, coverage drops to $
 \caption{H3a (Best-$n$) and H3b (Weight Threshold) at $x=0.8$ (3-seed mean $\pm$ std).}
 \label{tab:h3}
 \small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lccc|lccc}
 \toprule
-\textbf{H3a: $k$} & \textbf{MAE $\pm$ std} & \textbf{RMSE} & \textbf{Cov (\%)} & \textbf{H3b: Threshold} & \textbf{MAE $\pm$ std} & \textbf{RMSE} & \textbf{Cov (\%)} \\
+\textbf{H3a: $k$} & \textbf{MAE $\pm$ std} & \textbf{RMSE $\pm$ std} & \textbf{Cov (\%)} & \textbf{H3b: Threshold} & \textbf{MAE $\pm$ std} & \textbf{RMSE $\pm$ std} & \textbf{Cov (\%)} \\
 \midrule
-$k=5$   & $0.7619 \pm 0.0015$ & $0.9839$ & $99.82$ & $|w|>0.0$ & $0.7378 \pm 0.0017$ & $0.9404$ & $99.82$ \\
-$k=10$  & $0.7387 \pm 0.0021$ & $0.9517$ & $99.82$ & $|w|>0.1$ & $0.7363 \pm 0.0008$ & $0.9445$ & $99.17$ \\
-$k=20$  & $0.7296 \pm 0.0017$ & $0.9390$ & $99.82$ & $|w|>0.2$ & $0.7372 \pm 0.0009$ & $0.9518$ & $90.31$ \\
-$k=30$  & $\mathbf{0.7290 \pm 0.0017}$ & $0.9365$ & $99.82$ & $|w|>0.3$ & $0.7449 \pm 0.0026$ & $0.9643$ & $78.66$ \\
-$k=50$  & $0.7301 \pm 0.0014$ & $0.9363$ & $99.82$ & $|w|>0.4$ & $0.7626 \pm 0.0034$ & $0.9915$ & $61.94$ \\
-$k=100$ & $0.7338 \pm 0.0018$ & $0.9380$ & $99.82$ & $|w|>0.5$ & $0.7802 \pm 0.0036$ & $1.0144$ & $34.14$ \\
-$k=150$ & $0.7358 \pm 0.0018$ & $0.9392$ & $99.82$ & & & & \\
-$k=200$ & $0.7369 \pm 0.0018$ & $0.9398$ & $99.82$ & & & & \\
-All     & $0.7378 \pm 0.0017$ & $0.9404$ & $99.82$ & & & & \\
+$k=5$   & $0.7619 \pm 0.0015$ & $0.9839 \pm 0.0031$ & $99.82 \pm 0.02$ & $|w|>0.0$ & $0.7378 \pm 0.0017$ & $0.9404 \pm 0.0033$ & $99.82 \pm 0.02$ \\
+$k=10$  & $0.7387 \pm 0.0021$ & $0.9517 \pm 0.0042$ & $99.82 \pm 0.02$ & $|w|>0.1$ & $0.7363 \pm 0.0008$ & $0.9445 \pm 0.0022$ & $99.17 \pm 0.03$ \\
+$k=20$  & $0.7296 \pm 0.0017$ & $0.9390 \pm 0.0036$ & $99.82 \pm 0.02$ & $|w|>0.2$ & $0.7372 \pm 0.0009$ & $0.9518 \pm 0.0029$ & $90.31 \pm 0.12$ \\
+$k=30$  & $\mathbf{0.7290 \pm 0.0017}$ & $0.9365 \pm 0.0036$ & $99.82 \pm 0.02$ & $|w|>0.3$ & $0.7449 \pm 0.0026$ & $0.9643 \pm 0.0038$ & $78.66 \pm 0.53$ \\
+$k=50$  & $0.7301 \pm 0.0014$ & $0.9363 \pm 0.0035$ & $99.82 \pm 0.02$ & $|w|>0.4$ & $0.7626 \pm 0.0034$ & $0.9915 \pm 0.0040$ & $61.94 \pm 0.74$ \\
+$k=100$ & $0.7338 \pm 0.0018$ & $0.9380 \pm 0.0034$ & $99.82 \pm 0.02$ & $|w|>0.5$ & $0.7802 \pm 0.0036$ & $1.0144 \pm 0.0042$ & $34.14 \pm 0.25$ \\
+$k=150$ & $0.7358 \pm 0.0018$ & $0.9392 \pm 0.0034$ & $99.82 \pm 0.02$ & & & & \\
+$k=200$ & $0.7369 \pm 0.0018$ & $0.9398 \pm 0.0034$ & $99.82 \pm 0.02$ & & & & \\
+All     & $0.7378 \pm 0.0017$ & $0.9404 \pm 0.0033$ & $99.82 \pm 0.02$ & & & & \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{figure}[H]
@@ -233,15 +241,15 @@ In \textbf{H5}, Herlocker's \textit{bias-from-mean} baseline achieves $0.7576$ M
 \small
 \begin{tabular}{llccc}
 \toprule
-\textbf{Exp} & \textbf{Variant} & \textbf{MAE $\pm$ std} & \textbf{RMSE} & \textbf{Coverage (\%)} \\
+\textbf{Exp} & \textbf{Variant} & \textbf{MAE $\pm$ std} & \textbf{RMSE $\pm$ std} & \textbf{Coverage (\%)} \\
 \midrule
-H4 & None (Weighted Avg) & $1.0500 \pm 0.0053$ & $1.3701$ & $99.82$ \\
-H4 & Deviation-from-Mean & $0.7290 \pm 0.0017$ & $0.9365$ & $99.82$ \\
-H4 & Z-Score & $\mathbf{0.7251 \pm 0.0014}$ & $0.9338$ & $99.82$ \\
+H4 & None (Weighted Avg) & $1.0500 \pm 0.0053$ & $1.3701 \pm 0.0067$ & $99.82 \pm 0.02$ \\
+H4 & Deviation-from-Mean & $0.7290 \pm 0.0017$ & $0.9365 \pm 0.0036$ & $99.82 \pm 0.02$ \\
+H4 & Z-Score & $\mathbf{0.7251 \pm 0.0014}$ & $0.9338 \pm 0.0034$ & $99.82 \pm 0.02$ \\
 \midrule
-H5 & Global Mean & $0.9494 \pm 0.0009$ & $1.1319$ & $100.00$ \\
-H5 & Item Mean & $0.8178 \pm 0.0006$ & $1.0256$ & $100.00$ \\
-H5 & Bias-from-Mean & $\mathbf{0.7576 \pm 0.0006}$ & $0.9628$ & $100.00$ \\
+H5 & Global Mean & $0.9494 \pm 0.0009$ & $1.1319 \pm 0.0019$ & $100.00 \pm 0.00$ \\
+H5 & Item Mean & $0.8178 \pm 0.0006$ & $1.0256 \pm 0.0008$ & $100.00 \pm 0.00$ \\
+H5 & Bias-from-Mean & $\mathbf{0.7576 \pm 0.0006}$ & $0.9628 \pm 0.0011$ & $100.00 \pm 0.00$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -275,22 +283,24 @@ In \textbf{S2}, MAE drops from $0.7317$ ($k=10$) to $0.7286$ ($k=20$) and $0.730
 \centering
 \caption{S1 (Item Similarity + Norm Ablation) and S2 ($k$ Sweep) at $x=0.8$ (3-seed mean $\pm$ std).}
 \label{tab:s1s2}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lccc|lccc}
 \toprule
-\textbf{S1: Variant} & \textbf{MAE $\pm$ std} & \textbf{RMSE} & \textbf{Cov (\%)} & \textbf{S2: $k$} & \textbf{MAE $\pm$ std} & \textbf{RMSE} & \textbf{Cov (\%)} \\
+\textbf{S1: Variant} & \textbf{MAE $\pm$ std} & \textbf{RMSE $\pm$ std} & \textbf{Cov (\%)} & \textbf{S2: $k$} & \textbf{MAE $\pm$ std} & \textbf{RMSE $\pm$ std} & \textbf{Cov (\%)} \\
 \midrule
-Adj.\ Cosine (Full norm) & $\mathbf{0.7302 \pm 0.0020}$ & $0.9345$ & $99.82$ & $k=10$ & $0.7317 \pm 0.0012$ & $0.9424$ & $99.82$ \\
-Adj.\ Cosine (Co-rated $\ge 2$) & $0.7611 \pm 0.0015$ & $0.9662$ & $99.61$ & $k=20$ & $\mathbf{0.7286 \pm 0.0015}$ & $0.9341$ & $99.82$ \\
-Pure Cosine & $0.7701 \pm 0.0026$ & $0.9847$ & $99.82$ & $k=30$ & $0.7302 \pm 0.0020$ & $0.9345$ & $99.82$ \\
-Pearson (Co-rated) & $0.8389 \pm 0.0004$ & $1.0467$ & $99.51$ & $k=50$ & $0.7336 \pm 0.0018$ & $0.9366$ & $99.82$ \\
-& & & & $k=75$ & $0.7364 \pm 0.0020$ & $0.9387$ & $99.82$ \\
-& & & & $k=100$ & $0.7378 \pm 0.0021$ & $0.9400$ & $99.82$ \\
-& & & & $k=150$ & $0.7389 \pm 0.0021$ & $0.9410$ & $99.82$ \\
-& & & & $k=200$ & $0.7390 \pm 0.0021$ & $0.9411$ & $99.82$ \\
+Adj.\ Cosine (Full norm) & $\mathbf{0.7302 \pm 0.0020}$ & $0.9345 \pm 0.0028$ & $99.82 \pm 0.02$ & $k=10$ & $0.7317 \pm 0.0012$ & $0.9424 \pm 0.0028$ & $99.82 \pm 0.02$ \\
+Adj.\ Cosine (Co-rated $\ge 2$) & $0.7611 \pm 0.0015$ & $0.9662 \pm 0.0024$ & $99.61 \pm 0.03$ & $k=20$ & $\mathbf{0.7286 \pm 0.0015}$ & $0.9341 \pm 0.0022$ & $99.82 \pm 0.02$ \\
+Pure Cosine & $0.7701 \pm 0.0026$ & $0.9847 \pm 0.0042$ & $99.82 \pm 0.02$ & $k=30$ & $0.7302 \pm 0.0020$ & $0.9345 \pm 0.0028$ & $99.82 \pm 0.02$ \\
+Pearson (Co-rated) & $0.8389 \pm 0.0004$ & $1.0467 \pm 0.0003$ & $99.51 \pm 0.04$ & $k=50$ & $0.7336 \pm 0.0018$ & $0.9366 \pm 0.0027$ & $99.82 \pm 0.02$ \\
+& & & & $k=75$ & $0.7364 \pm 0.0020$ & $0.9387 \pm 0.0028$ & $99.82 \pm 0.02$ \\
+& & & & $k=100$ & $0.7378 \pm 0.0021$ & $0.9400 \pm 0.0027$ & $99.82 \pm 0.02$ \\
+& & & & $k=150$ & $0.7389 \pm 0.0021$ & $0.9410 \pm 0.0027$ & $99.82 \pm 0.02$ \\
+& & & & $k=200$ & $0.7390 \pm 0.0021$ & $0.9411 \pm 0.0027$ & $99.82 \pm 0.02$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{figure}[H]
@@ -316,21 +326,23 @@ To test why Sarwar's claim flipped, we ran a control sweep using User-$k$NN \tex
 
 \begin{table}[H]
 \centering
-\caption{S3: Density sweep across $x \in \{0.2, 0.3, 0.5, 0.8, 0.9\}$ (MAE $\pm$ std and Coverage \%).}
+\caption{S3: Density sweep across $x \in \{0.2, 0.3, 0.5, 0.8, 0.9\}$ (MAE $\pm$ std; RMSE, Coverage \%).}
 \label{tab:s3}
-\scriptsize
-\setlength{\tabcolsep}{4pt}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
 \textbf{$x$} & \textbf{Item-$k$NN (Adj.\ Cos)} & \textbf{User-$k$NN ($n/50$)} & \textbf{User-$k$NN (No Sig.\ Control)} & \textbf{Bias-from-Mean} \\
 \midrule
-$0.2$ & $0.8452 \pm 0.0018$ ($96.82\%$) & $0.8402 \pm 0.0016$ ($94.72\%$) & $0.8465 \pm 0.0017$ ($94.72\%$) & $\mathbf{0.7895 \pm 0.0014}$ ($100\%$) \\
-$0.3$ & $0.8034 \pm 0.0021$ ($98.96\%$) & $0.7944 \pm 0.0024$ ($98.84\%$) & $0.8075 \pm 0.0018$ ($98.84\%$) & $\mathbf{0.7755 \pm 0.0010}$ ($100\%$) \\
-$0.5$ & $0.7613 \pm 0.0012$ ($99.60\%$) & $\mathbf{0.7520 \pm 0.0010}$ ($99.61\%$) & $0.7727 \pm 0.0013$ ($99.61\%$) & $0.7640 \pm 0.0017$ ($100\%$) \\
-$0.8$ & $0.7302 \pm 0.0020$ ($99.82\%$) & $\mathbf{0.7290 \pm 0.0017}$ ($99.82\%$) & $0.7474 \pm 0.0021$ ($99.82\%$) & $0.7576 \pm 0.0006$ ($100\%$) \\
-$0.9$ & $\mathbf{0.7219 \pm 0.0060}$ ($99.86\%$) & $0.7231 \pm 0.0019$ ($99.86\%$) & $0.7401 \pm 0.0021$ ($99.86\%$) & $0.7564 \pm 0.0027$ ($100\%$) \\
+$0.2$ & $0.8452 \pm 0.0018$ ($1.0886$, $96.82\%$) & $0.8402 \pm 0.0016$ ($1.0682$, $94.72\%$) & $0.8465 \pm 0.0017$ ($1.0743$, $94.72\%$) & $\mathbf{0.7895 \pm 0.0014}$ ($1.0046$, $100\%$) \\
+$0.3$ & $0.8034 \pm 0.0021$ ($1.0276$, $98.96\%$) & $0.7944 \pm 0.0024$ ($1.0116$, $98.84\%$) & $0.8075 \pm 0.0018$ ($1.0238$, $98.84\%$) & $\mathbf{0.7755 \pm 0.0010}$ ($0.9862$, $100\%$) \\
+$0.5$ & $0.7613 \pm 0.0012$ ($0.9714$, $99.60\%$) & $\mathbf{0.7520 \pm 0.0010}$ ($0.9617$, $99.61\%$) & $0.7727 \pm 0.0013$ ($0.9797$, $99.61\%$) & $0.7640 \pm 0.0017$ ($0.9707$, $100\%$) \\
+$0.8$ & $0.7302 \pm 0.0020$ ($0.9345$, $99.82\%$) & $\mathbf{0.7290 \pm 0.0017}$ ($0.9365$, $99.82\%$) & $0.7474 \pm 0.0021$ ($0.9520$, $99.82\%$) & $0.7576 \pm 0.0006$ ($0.9628$, $100\%$) \\
+$0.9$ & $\mathbf{0.7219 \pm 0.0060}$ ($0.9237$, $99.86\%$) & $0.7231 \pm 0.0019$ ($0.9285$, $99.86\%$) & $0.7401 \pm 0.0021$ ($0.9434$, $99.86\%$) & $0.7564 \pm 0.0027$ ($0.9617$, $100\%$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \subsection{Model Size $l$ (S4) and Coverage Loss Diagnostic}
@@ -341,17 +353,19 @@ In \textbf{S4}, pre-computing only the top-$l$ most similar items per film cuts 
 \caption{S4: Item model size $l$ sweep at $x=0.8$ (3-seed mean $\pm$ std).}
 \label{tab:s4}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lccc|lccc}
 \toprule
-\textbf{Model Size $l$} & \textbf{MAE $\pm$ std} & \textbf{RMSE} & \textbf{Cov (\%)} & \textbf{Model Size $l$} & \textbf{MAE $\pm$ std} & \textbf{RMSE} & \textbf{Cov (\%)} \\
+\textbf{Model Size $l$} & \textbf{MAE $\pm$ std} & \textbf{RMSE $\pm$ std} & \textbf{Cov (\%)} & \textbf{Model Size $l$} & \textbf{MAE $\pm$ std} & \textbf{RMSE $\pm$ std} & \textbf{Cov (\%)} \\
 \midrule
-$l=25$  & $0.7572 \pm 0.0016$ & $1.0087$ & $86.65$ & $l=150$ & $0.7330 \pm 0.0014$ & $0.9437$ & $99.40$ \\
-$l=50$  & $0.7480 \pm 0.0014$ & $0.9808$ & $94.95$ & $l=200$ & $0.7317 \pm 0.0022$ & $0.9392$ & $99.63$ \\
-$l=75$  & $0.7414 \pm 0.0016$ & $0.9639$ & $97.60$ & All     & $\mathbf{0.7302 \pm 0.0020}$ & $0.9345$ & $99.82$ \\
-$l=100$ & $0.7383 \pm 0.0006$ & $0.9555$ & $98.67$ & & & & \\
+$l=25$  & $0.7572 \pm 0.0016$ & $1.0087 \pm 0.0028$ & $86.65 \pm 0.15$ & $l=150$ & $0.7330 \pm 0.0014$ & $0.9437 \pm 0.0022$ & $99.40 \pm 0.05$ \\
+$l=50$  & $0.7480 \pm 0.0014$ & $0.9808 \pm 0.0017$ & $94.95 \pm 0.12$ & $l=200$ & $0.7317 \pm 0.0022$ & $0.9392 \pm 0.0030$ & $99.63 \pm 0.04$ \\
+$l=75$  & $0.7414 \pm 0.0016$ & $0.9639 \pm 0.0013$ & $97.59 \pm 0.06$ & All     & $\mathbf{0.7302 \pm 0.0020}$ & $0.9345 \pm 0.0028$ & $99.82 \pm 0.02$ \\
+$l=100$ & $0.7383 \pm 0.0006$ & $0.9555 \pm 0.0002$ & $98.67 \pm 0.01$ & & & & \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{figure}[H]
@@ -370,8 +384,8 @@ $l=100$ & $0.7383 \pm 0.0006$ & $0.9555$ & $98.67$ & & & & \\
 \end{minipage}
 \end{figure}
 
-\subsection{Qualitative Check: Top-5 Recommendations for User 1 (Stage 6)}
-While MAE measures rating accuracy, checking actual top-$N$ lists reveals how both engines behave in practice. On seed~1 ($x=0.8$), User-$k$NN's top-6 picks for User~1 are all clipped at $5.0$ (starting with \textit{Someone Else's America}, \textit{Hearts and Minds}, \textit{Santa with Muscles}, \textit{A Great Day in Harlem}, \textit{The Saint of Fort Washington})---obscure titles where as few as 1 to a handful of neighbours gave 5 stars. Item-$k$NN's top-5 (\textit{Entertaining Angels} at $5.000$, \textit{Pather Panchali} at $4.658$, \textit{Six Degrees of Separation} at $4.619$, \textit{Dead Man Walking} at $4.611$, \textit{Gaslight} at $4.605$) includes better-known titles toward the bottom of the list, yet its \#1 pick (\textit{Entertaining Angels}, only $1$ rating in MovieLens-100K, $5.0$) and \#2 pick (\textit{Pather Panchali}, $8$ ratings) show that Item-$k$NN without a minimum support threshold suffers from the same sparse-support $5.000$ artefact.
+\subsection{Qualitative Check: Top-$N$ Recommendations for User 1 (Stage 6)}
+While MAE measures rating accuracy, checking actual top-$N$ lists (from the notebook's Top-10 demo on seed~1, $x=0.8$) reveals how both engines behave in practice. User-$k$NN's top-6 picks for User~1 are all clipped at $5.0$ (\textit{A Great Day in Harlem}, \textit{Hearts and Minds}, \textit{The Saint of Fort Washington}, \textit{Tough and Deadly}, \textit{Santa with Muscles}, and \textit{Someone Else's America})---obscure titles where as few as 1 to a handful of neighbours gave 5 stars. Item-$k$NN's top-5 (\textit{Entertaining Angels} at $5.000$, \textit{Pather Panchali} at $4.658$, \textit{Six Degrees of Separation} at $4.619$, \textit{Dead Man Walking} at $4.611$, \textit{Gaslight} at $4.605$) includes better-known titles toward the bottom of the list, yet its \#1 pick (\textit{Entertaining Angels}, only $1$ rating in MovieLens-100K, $5.0$) and \#2 pick (\textit{Pather Panchali}, $8$ ratings) show that Item-$k$NN without a minimum support threshold suffers from the same sparse-support $5.000$ artefact.
 
 \section{Paper vs.\ Ours Comparison, Limitations, and Conclusion}
 Tables~\ref{tab:paper_herlocker} and \ref{tab:paper_sarwar} summarize all nine experiments against the original papers.
@@ -382,17 +396,19 @@ Tables~\ref{tab:paper_herlocker} and \ref{tab:paper_sarwar} summarize all nine e
 \label{tab:paper_herlocker}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lp{3.8cm}p{7.2cm}p{2.3cm}}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{7.8cm}>{\raggedright\arraybackslash}p{2.3cm}}
 \toprule
-\textbf{ID} & \textbf{Paper Finding} & \textbf{Our Finding (3-seed mean at $x=0.8$)} & \textbf{Holds?} \\
+\textbf{Finding} & \textbf{Paper} & \textbf{Ours (3-seed mean at $x=0.8$)} & \textbf{Holds?} \\
 \midrule
-H1 & Spearman $\approx$ Pearson $>$ Cosine & Spearman ($0.7299$) $\approx$ Pearson ($0.7290$) $>$ Cosine ($0.7397$) & \textbf{Yes} \\
-H2 & $n/50$ gives large gain & $-0.0184$ on Pearson, $-0.0197$ on Spearman; hurts Cosine ($+0.0032$) & \textbf{Yes} (for corr.) \\
+H1 & Spearman $\approx$ Pearson $>$ \mbox{Cosine} & Spearman ($0.7331$) $\approx$ Pearson ($0.7290$) $>$ \mbox{Cosine} ($0.7397$) & \textbf{Yes} \\
+H2 & $n/50$ gives large gain & $-0.0184$ on Pearson, $-0.0210$ on Spearman; hurts \mbox{Cosine} ($+0.0032$) & \textbf{Yes} (for corr.) \\
 H3 & Best-$n$ wins; threshold loses cov. & Best-$n$ ($k=30$): $0.7290$ ($99.82\%$); $|w|>0.5$: $0.7802$ ($34.14\%$) & \textbf{Yes} \\
-H4 & Dev-from-mean $\gg$ none; z-score $\approx$ & Dev-from-mean ($0.7290$) $\ll$ none ($1.0500$); z-score ($0.7251$) & \textbf{Yes} \\
+H4 & Dev-from-mean $\gg$ none; \mbox{z-score $\approx$ dev.} & Dev-from-mean ($0.7290$) $\ll$ none ($1.0500$); \mbox{z-score} ($0.7251$) & \textbf{Yes} \\
 H5 & Bias-from-mean $>$ item mean & Bias-from-mean ($0.7576$) $>$ item mean ($0.8178$) $>$ global ($0.9494$) & \textbf{Yes} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{table}[H]
@@ -401,22 +417,24 @@ H5 & Bias-from-mean $>$ item mean & Bias-from-mean ($0.7576$) $>$ item mean ($0.
 \label{tab:paper_sarwar}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lp{3.8cm}p{7.2cm}p{2.3cm}}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{7.8cm}>{\raggedright\arraybackslash}p{2.3cm}}
 \toprule
-\textbf{ID} & \textbf{Paper Finding} & \textbf{Our Finding (3-seed mean)} & \textbf{Holds?} \\
+\textbf{Finding} & \textbf{Paper} & \textbf{Ours (3-seed mean)} & \textbf{Holds?} \\
 \midrule
 S1 & Adjusted cosine clearly best & Adj.\ Cos ($0.7302$) $>$ Pure Cos ($0.7701$) $>$ Pearson ($0.8389$) & \textbf{Yes} \\
 S2 & Improves up to $k\approx 30$, then flat & Best at $k=20$ ($0.7286$), rises slightly to $0.7390$ at $k=200$ & \textbf{Partial} \\
 S3 & Item $>$ User at every $x$ & User ($n/50$) $>$ Item for $x \le 0.5$; tied at $0.8$; No-Sig.\ User loses all $x$ & \textbf{No} (vs.\ $n/50$) \\
 S4 & Small $l$ almost as accurate & $l=25$ MAE $0.7572$ ($+0.027$) and coverage drops to $86.65\%$ & \textbf{Partial} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \subsection{Honest Limitations}
 \begin{enumerate}[noitemsep,topsep=2pt]
     \item \textbf{Protocol mismatch with Paper~1 \& scope:} Herlocker et al.\ tested on an internal MovieLens snapshot (1,173 users) by withholding 5 ratings per test user and used \textit{best-50} for H1--H2, whereas we follow Sarwar's random percentage split on public MovieLens-100K with \textit{best-30}. Outside the 9 core experiments, additional variants from the papers (ROC-4, variance weighting, combined selection, regression-based item prediction, and S4 runtime/throughput) were not implemented.
-    \item \textbf{Sensitivity to under-specified choices:} Small implementation details---full-vector vs.\ co-rated adjusted cosine norms ($0.7302$ vs.\ $0.7611$), global vs.\ pairwise Spearman ranking, negative weights, rating clipping, and whether the user baseline includes $n/50$ weighting---shift MAE by $0.01$--$0.03$ and can reverse headline comparisons.
+    \item \textbf{Sensitivity to under-specified choices:} Small implementation details---full-vector vs.\ co-rated adjusted cosine norms ($0.7302$ vs.\ $0.7611$), negative weights, rating clipping, and whether the user baseline includes $n/50$ weighting---shift MAE by $0.01$--$0.03$ and can reverse headline comparisons.
     \item \textbf{Seed noise:} Across seeds $\{1, 2, 3\}$, MAE population std (\texttt{ddof=0}) is $0.001$--$0.003$ at $x=0.8$ (and $0.0060$ at $x=0.9$ for Item-$k$NN), so differences smaller than $\sim 0.003$ (such as $0.7290$ vs.\ $0.7302$) are indistinguishable from split noise.
 \end{enumerate}
 
