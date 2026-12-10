@@ -161,6 +161,7 @@ S4 & Small $l$ almost as accurate & $l=25$: MAE $0.7572$, but coverage $= 86.65\
 
 \begin{frame}{Limitations \& Takeaways}
 \begin{itemize}
+    \item \textbf{Protocol differences vs.\ Paper 1:} Herlocker et al.\ used an internal 1,173-user snapshot (5 withheld ratings/user, \textit{best-50}), whereas we follow Sarwar's 80/20 random split on public ML-100K with \textit{best-30}.
     \item \textbf{Under-specified details matter:} Full-vector vs.\ co-rated adjusted cosine norms ($0.7302$ vs.\ $0.7611$) and $n/50$ weighting on the user baseline can flip paper-level comparisons (as in S3).
     \item \textbf{Split noise:} 3-seed std is $\approx 0.001$--$0.003$ at $x=0.8$; differences $< 0.003$ are noise.
     \item \textbf{Always report coverage:} Accuracy-only curves (H3, S4) conceal abstentions.

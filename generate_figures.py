@@ -280,36 +280,79 @@ def plot_multi_line_comparison(
     series_col: str,
     y_col: str = "mae_mean",
     err_col: str = "mae_std",
+    coverage_col: Optional[str] = None,
+    coverage_err_col: Optional[str] = None,
     title: str = "",
     xlabel: str = "",
     ylabel: str = "MAE (3-seed mean ± std)",
     save_path: Optional[str | Path] = None,
     show: bool = False,
 ) -> plt.Figure:
-    """Plot multiple series on a single line chart with markers and error bars."""
+    """Plot multiple series on a line chart (optionally with a side-by-side coverage panel)."""
     configure_publication_plot_style()
-    fig, ax = plt.subplots(figsize=(7.2, 4.1))
-
+    x_ticks = sorted(df[x_col].unique())
     palette = ["#2b5c8f", "#d1495b", "#3b8ea5", "#edae49"]
     markers = ["o", "s", "^", "D"]
-    for idx, name in enumerate(df[series_col].unique()):
-        sub = df[df[series_col] == name]
-        ax.errorbar(
-            sub[x_col],
-            sub[y_col],
-            yerr=sub[err_col],
-            marker=markers[idx % len(markers)],
-            color=palette[idx % len(palette)],
-            linewidth=2,
-            capsize=3,
-            label=str(name),
-        )
 
-    ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
-    ax.legend()
-    fig.tight_layout()
+    if coverage_col is None:
+        fig, ax = plt.subplots(figsize=(7.2, 4.1))
+        for idx, name in enumerate(df[series_col].unique()):
+            sub = df[df[series_col] == name]
+            ax.errorbar(
+                sub[x_col],
+                sub[y_col],
+                yerr=sub[err_col],
+                marker=markers[idx % len(markers)],
+                color=palette[idx % len(palette)],
+                linewidth=2,
+                capsize=3,
+                label=str(name),
+            )
+        ax.set_title(title)
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(ylabel)
+        ax.set_xticks(x_ticks)
+        ax.legend()
+    else:
+        fig, (ax_mae, ax_cov) = plt.subplots(1, 2, figsize=(10.2, 4.1), sharex=True)
+        cov_errs_present = coverage_err_col is not None and coverage_err_col in df.columns
+        for idx, name in enumerate(df[series_col].unique()):
+            sub = df[df[series_col] == name]
+            kw = dict(
+                marker=markers[idx % len(markers)],
+                color=palette[idx % len(palette)],
+                linewidth=2,
+                capsize=3,
+                label=str(name),
+            )
+            ax_mae.errorbar(sub[x_col], sub[y_col], yerr=sub[err_col], **kw)
+            cov_err = sub[coverage_err_col] if cov_errs_present else None
+            ax_cov.errorbar(sub[x_col], sub[coverage_col], yerr=cov_err, **kw)
+
+        ax_mae.set_title("(a) MAE vs. Training Share x")
+        ax_mae.set_xlabel(xlabel)
+        ax_mae.set_ylabel(ylabel)
+        ax_mae.set_xticks(x_ticks)
+
+        ax_cov.set_title("(b) Coverage (%) vs. Training Share x")
+        ax_cov.set_xlabel(xlabel)
+        ax_cov.set_ylabel("Coverage (%)")
+        ax_cov.set_xticks(x_ticks)
+        cov_min = float(df[coverage_col].min())
+        ax_cov.set_ylim(max(0.0, cov_min - 1.2), 100.6)
+
+        handles, labels = ax_mae.get_legend_handles_labels()
+        fig.legend(
+            handles,
+            labels,
+            loc="upper center",
+            bbox_to_anchor=(0.5, 0.96),
+            ncol=2,
+            framealpha=0.92,
+        )
+        fig.suptitle(title, y=1.03, fontsize=11, fontweight="bold")
+
+    fig.tight_layout(rect=(0, 0, 1, 0.86) if coverage_col is not None else None)
     if save_path is not None:
         Path(save_path).parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(save_path, bbox_inches="tight")
@@ -412,7 +455,9 @@ def generate_all_project_figures(
         s3_df,
         x_col="training_share_x",
         series_col="model",
-        title="S3: Item-Based vs User-Based CF Across Training Density x",
+        coverage_col="coverage_mean",
+        coverage_err_col="coverage_std",
+        title="S3: Item-Based vs User-Based CF Across Training Density x (MAE & Coverage)",
         xlabel="Training Share x",
         save_path=figures_path / "fig_S3_density_sweep.png",
     )
