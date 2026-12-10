@@ -104,6 +104,7 @@ def plot_bar_with_error_bars(
     xlabel: str = "",
     ylabel: str = "MAE (3-seed mean ± std)",
     hue_col: Optional[str] = None,
+    legend_title: Optional[str] = None,
     save_path: Optional[str | Path] = None,
     show: bool = False,
 ) -> plt.Figure:
@@ -165,7 +166,7 @@ def plot_bar_with_error_bars(
                 )
         ax.set_xticks(x)
         ax.set_xticklabels(groups)
-        ax.legend(title=hue_col)
+        ax.legend(title=legend_title if legend_title is not None else hue_col)
 
     ax.set_title(title)
     ax.set_xlabel(xlabel)
@@ -335,6 +336,7 @@ def generate_all_project_figures(
         h2_df,
         x_col="similarity",
         hue_col="significance_weighting",
+        legend_title="Significance Weighting",
         title="H2: Effect of Significance Weighting (None vs n/50)",
         xlabel="Similarity Function",
         save_path=figures_path / "fig_H2_significance_weighting.png",

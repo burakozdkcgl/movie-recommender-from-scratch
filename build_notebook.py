@@ -68,7 +68,7 @@ def make_notebook() -> nbf.NotebookNode:
 # Reproduce Two Classic Collaborative-Filtering Papers on MovieLens-100K
 
 **Course:** Data Acquisition and Processing — Term Project  
-**Author:** `[Student Name]` (Student No: `[Student Number]`)  
+**Authors:** `[Student 1 Name]` (Student No: `[Student 1 Number]`) & `[Student 2 Name]` (Student No: `[Student 2 Number]`)  
 **Papers Reproduced:**
 1. **Herlocker, Konstan, Borchers & Riedl (SIGIR 1999)** — *"An Algorithmic Framework for Performing Collaborative Filtering"*
 2. **Sarwar, Karypis, Konstan & Riedl (WWW 2001)** — *"Item-Based Collaborative Filtering Recommendation Algorithms"*
@@ -221,6 +221,7 @@ plot_bar_with_error_bars(
     h2_df,
     x_col="similarity",
     hue_col="significance_weighting",
+    legend_title="Significance Weighting",
     title="H2: Effect of Significance Weighting (None vs n/50)",
     xlabel="Similarity Function",
     save_path="figures/fig_H2_significance_weighting.png",

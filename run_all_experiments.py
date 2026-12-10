@@ -412,10 +412,10 @@ def analyze_s4_coverage_loss(
         "uncovered_zero_train_item_support": int((uncov_item_sup == 0).sum()),
         "uncovered_item_support_le_5": int((uncov_item_sup <= 5).sum()),
         "uncovered_item_support_le_20": int((uncov_item_sup <= 20).sum()),
-        "uncovered_item_support_median": float(np.median(uncov_item_sup)),
-        "covered_item_support_median": float(np.median(cov_item_sup)),
-        "uncovered_user_support_median": float(np.median(uncov_user_sup)),
-        "covered_user_support_median": float(np.median(cov_user_sup)),
+        "uncovered_item_support_median": float(np.median(uncov_item_sup)) if len(uncov_item_sup) > 0 else float("nan"),
+        "covered_item_support_median": float(np.median(cov_item_sup)) if len(cov_item_sup) > 0 else float("nan"),
+        "uncovered_user_support_median": float(np.median(uncov_user_sup)) if len(uncov_user_sup) > 0 else float("nan"),
+        "covered_user_support_median": float(np.median(cov_user_sup)) if len(cov_user_sup) > 0 else float("nan"),
     }
 
 

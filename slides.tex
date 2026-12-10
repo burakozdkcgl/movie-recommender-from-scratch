@@ -152,7 +152,7 @@ Item-$k$NN (default) & $\mathbf{0.7302}$ & $99.82\%$ \\
 \midrule
 H1 & Spearman $\approx$ Pearson $>$ Cosine & $0.7299 \approx 0.7290 > 0.7397$ & Yes \\
 H2 & $n/50$ gives large gain & $-0.0184$ on Pearson (hurts Cosine $+0.0032$) & Yes* \\
-H3 & Best-$n$ wins; threshold loses cov. & $k=30$: $0.7290$ ($99.8\%$); $|w|>0.5$: $0.7802$ ($34.1\%$) & Yes \\
+H3 & Best-$n$ wins; threshold loses cov. & $k=30$: $0.7290$ ($99.82\%$); $|w|>0.5$: $0.7802$ ($34.14\%$) & Yes \\
 H4 & Dev-from-mean $\gg$ none; z-score $\approx$ & $0.7290 \ll 1.0500$; z-score $0.7251$ & Yes \\
 H5 & Bias-from-mean $>$ Item mean & $0.7576 > 0.8178$ (Global $0.9494$) & Yes \\
 \midrule
@@ -162,6 +162,9 @@ S3 & Item $>$ User at every $x$ & User ($n/50$) $>$ Item for $x \le 0.5$; No-Sig
 S4 & Small $l$ almost as accurate & $l=25$: MAE $0.7572$, but coverage $= 86.65\%$ & Partial \\
 \bottomrule
 \end{tabular}
+\vspace{0.15cm}
+
+\tiny{*H2 holds for Pearson and Spearman correlation; $n/50$ slightly hurts Raw Cosine because its full-vector L2 norm already penalizes small overlaps.}
 \end{frame}
 
 \begin{frame}{Limitations \& Takeaways}

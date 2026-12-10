@@ -2,7 +2,12 @@ Data Acquisition and Processing — Term Project
 Reproducing Herlocker et al. (1999) and Sarwar et al. (2001) on MovieLens-100K
 
 Author(s):
-- [Student Name] (Student No: [Student Number])
+- [Student 1 Name] (Student No: [Student 1 Number])
+- [Student 2 Name] (Student No: [Student 2 Number])
+
+Member Contributions (Who Did What):
+- [Student 1 Name]: [e.g., Data pipeline, User-based kNN, H1-H5 experiments & report]
+- [Student 2 Name]: [e.g., Item-based kNN, S1-S4 experiments, figures & slides]
 
 1. How to Run the Notebook (Recommended / Colab & Local Jupyter)
 ----------------------------------------------------------------
@@ -15,7 +20,7 @@ Author(s):
 
 2. How to Run the Modular Python Package
 ----------------------------------------
-Requirements: Python 3.10+, numpy, pandas, matplotlib, certifi.
+Requirements: Python 3.10+, numpy, pandas, matplotlib, certifi, nbformat, jupyter.
 
 From the project root directory, run:
     python main.py
@@ -36,6 +41,7 @@ Modular Python files in the project root:
 
 3. Report and Presentation (LaTeX)
 ----------------------------------
+- `student-info.tex`   -> shared student metadata included by report & slides
 - `report.tex`         -> compiles to `report.pdf`
 - `slides.tex`         -> compiles to `slides.pdf`
 
