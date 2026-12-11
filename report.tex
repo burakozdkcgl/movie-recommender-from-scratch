@@ -97,7 +97,7 @@
     right=11pt
 }
 
-\newtcolorbox{conclusionbox}{
+\newtcolorbox{conclusionbox}[1][]{
     sharp corners,
     colback=lightgraybg,
     colframe=accent,
@@ -107,7 +107,8 @@
     bottom=6pt,
     left=9pt,
     right=9pt,
-    fontupper=\small
+    fontupper=\small,
+    #1
 }
 
 \newcommand{\thdr}[1]{\color{white}\textbf{#1}}
@@ -253,8 +254,7 @@ User-$k$NN thresh & $|w|>0.2$ & $0.7492$ & $0.9689$ & $81.76$ & Item-$k$NN $l$ &
 
 \newpage
 
-% --- SECTION 3.1 (TWO COLUMNS) ---
-\begin{multicols}{2}
+% --- SECTION 3.1 (SINGLE COLUMN) ---
 \section{\texorpdfstring{Herlocker et al.\ (1999): User-Based CF (H1--H5)}{Herlocker et al. (1999): User-Based CF (H1-H5)}}
 Our default User-$k$NN uses Pearson similarity, $n/50$ significance weighting, \textit{best-30} neighbours, and deviation-from-mean normalization. At $x=0.8$, it reaches $\text{MAE} = 0.7290 \pm 0.0017$ ($\text{RMSE} = 0.9365$, coverage $99.82\%$), landing comfortably inside the $0.72$--$0.75$ sanity-check window.
 
@@ -262,12 +262,12 @@ Our default User-$k$NN uses Pearson similarity, $n/50$ significance weighting, \
 In \textbf{H1}, Pearson ($0.7290$) and Spearman ($0.7331$) perform very similarly (a $0.0041$ gap, only slightly above the $\sim 0.0017$ seed std), and both clearly beat Raw Cosine ($0.7397$) by $0.0066$--$0.0107$ MAE. This agrees with Herlocker et al.\ (Fig.~3: Spearman $0.7678$ vs.\ Pearson $0.7687$ with \textit{best-50}): discrete 1--5 ratings contain many tied ranks so Spearman captures essentially the same monotonic agreement as Pearson, whereas Raw Cosine lacks user-mean centering and suffers from user rating-scale bias.
 
 In \textbf{H2}, turning on $n/50$ significance weighting drops Pearson MAE by $0.0184$ ($0.7474 \to 0.7290$) and Spearman MAE by $0.0210$ ($0.7542 \to 0.7331$). Just as Herlocker et al.\ emphasized, fixing small-overlap correlations gives nearly double the accuracy gain of switching similarity formulas! Interestingly, $n/50$ slightly \textit{hurts} Raw Cosine ($0.7365 \to 0.7397$). Why? Because Raw Cosine's full-vector L2 norm denominator already shrinks weights when two users share few co-rated items, so multiplying by $n/50$ double-penalizes small overlaps.
-\end{multicols}
 
 % --- TABLE 3 & FIGURES H1/H2 (SINGLE COLUMN) ---
 \begin{table}[H]
 \centering
-\footnotesize
+\small
+\setlength{\tabcolsep}{11pt}
 \begin{tabular}{llccc}
 \toprule
 \rowcolor{darkcharcoal}
@@ -304,19 +304,39 @@ H2 & Raw Cosine (None) & $0.7365 \pm 0.0007$ & $0.9439 \pm 0.0014$ & $99.82 \pm 
 \end{minipage}
 \end{figure}
 
-% --- SECTION 3.2 (TWO COLUMNS) ---
-\begin{multicols}{2}
+\vspace{4pt}
+Taken together, H1 and H2 show that handling user rating-scale bias and noisy small overlaps matters far more than choosing between Pearson and Spearman correlation. Because MovieLens ratings are discrete 1--5 integers, tied ranks are common and Spearman tracks Pearson closely ($0.7331$ vs.\ $0.7290$), whereas Raw Cosine suffers ($0.7397$) because it compares uncentered ratings. More importantly, applying $n/50$ significance weighting leaves coverage unchanged at $99.82\%$ across all six variants, confirming that the $0.0184$--$0.0210$ MAE improvement comes purely from down-weighting unreliable small-overlap neighbours rather than dropping difficult test pairs.
+
+\vspace{6pt}
+\begin{conclusionbox}
+{\footnotesize\bfseries\color{accent} KEY TAKEAWAYS: USER SIMILARITY \& SIGNIFICANCE WEIGHTING (H1--H2)}
+\vspace{1pt}
+\begin{itemize}[topsep=2pt,partopsep=0pt,itemsep=2pt]
+    \item \textbf{Mean-centering outweighs rank vs.\ linear choice:} Centering by $\bar{r}_u$ (Pearson $0.7290$, Spearman $0.7331$) matters more on discrete 1--5 scales than switching between linear and rank correlation, whereas uncentered Raw Cosine ($0.7397$) mixes user generosity bias into similarity weights.
+    \item \textbf{Significance shrinkage is the dominant lever:} Turning on $n/50$ cuts Pearson MAE by $0.0184$ and Spearman MAE by $0.0210$---roughly twice the gap between similarity formulas---while keeping prediction coverage locked at $99.82\%$.
+    \item \textbf{Avoid double-penalizing full-vector norms:} Because Raw Cosine already divides by full-vector $L_2$ norms over all rated items, adding $n/50$ shrinkage slightly hurts accuracy ($0.7365 \to 0.7397$).
+\end{itemize}
+\end{conclusionbox}
+
+\newpage
+
+% --- SECTION 3.2 (SINGLE COLUMN) ---
+\begingroup
+\setlength{\intextsep}{4pt}
 \subsection{\texorpdfstring{Neighbourhood Selection: Best-$n$ vs.\ Weight Thresholding (H3)}{Neighbourhood Selection: Best-n vs. Weight Thresholding (H3)}}
+{\small
 \textbf{H3} contrasts picking the top-$k$ neighbours (\textit{best-$n$}) against keeping all neighbours above a similarity cutoff $|w_{a,u}| > \tau$ (\textit{thresholding}). With \textit{best-$n$}, coverage stays locked at $99.82\%$ for every $k$, and MAE improves sharply from $0.7619$ ($k=5$, too few opinions) down to a sweet spot at $k=30$ ($0.7290$), before drifting gently back up to $0.7378$ when all neighbours are included (weakly correlated users add noise).
 
 Weight thresholding tells the opposite story: at $\tau=0.3$, coverage drops to $78.66\%$, and by $\tau=0.5$ it collapses to $34.14\%$ while MAE worsens to $0.7802$. Notice one subtle difference from Paper 1: Herlocker et al.'s `min-abs-corr=0.5` (also run with $n/50$ shrinkage) had slightly lower MAE ($0.7624$ vs.\ `All` $0.7761$) at a much stricter $19.6\%$ coverage, whereas ours worsens to $0.7802$ at $34.14\%$ coverage. This difference reflects the dataset and split protocol (internal 1,173-user snapshot with 5-withheld-per-user vs.\ public ML-100K 80/20 split), where our higher-coverage surviving subset still retains predictions based on just 1--2 noisy raters. Either way, \textit{best-$n$} wins decisively.
-\end{multicols}
+}
 
 % --- TABLE 4 & FIGURES H3 (SINGLE COLUMN) ---
+\vspace{-4pt}
 \begin{table}[H]
 \centering
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.90}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccc|lccc}
 \toprule
@@ -339,16 +359,16 @@ All     & $0.7378 \pm 0.0017$ & $0.9404 \pm 0.0033$ & $99.82 \pm 0.02$ & & & & \
 \label{tab:h3}
 \end{table}
 
-\vspace{-6pt}
+\vspace{-8pt}
 \begin{figure}[H]
 \centering
-\begin{minipage}{0.48\textwidth}
+\begin{minipage}{0.36\textwidth}
     \centering
     \includegraphics[width=\textwidth]{figures/fig_H3a_best_n.png}
     \caption{H3a: Best-$n$ sweep ($k=30$ is optimal).}
     \label{fig:h3a}
-\end{minipage}\hfill
-\begin{minipage}{0.48\textwidth}
+\end{minipage}\hspace{0.05\textwidth}
+\begin{minipage}{0.36\textwidth}
     \centering
     \includegraphics[width=\textwidth]{figures/fig_H3b_threshold.png}
     \caption{H3b: Thresholding loses 65\%+ coverage by $|w|>0.5$.}
@@ -356,18 +376,27 @@ All     & $0.7378 \pm 0.0017$ & $0.9404 \pm 0.0033$ & $99.82 \pm 0.02$ & & & & \
 \end{minipage}
 \end{figure}
 
-% --- SECTION 3.3 (TWO COLUMNS) ---
-\begin{multicols}{2}
+\vspace{-2pt}
+% --- SECTION 3.3 (TWO-COLUMN SPLIT: TEXT LEFT, TABLE+FIGURES RIGHT) ---
+\noindent\begin{minipage}[t]{0.45\textwidth}
 \subsection{Rating Normalization (H4) and Non-Personalized Baselines (H5)}
-In \textbf{H4}, skipping rating normalization (\textit{None}) produces a terrible MAE of $1.0500$. Not only do generous and harsh raters have different baselines, but multiplying raw 1--5 ratings by negative Pearson weights pulls predictions downward toward $0$ (then clipped to $1.0$). Subtracting each user's mean (\textit{deviation-from-mean}) immediately cuts MAE to $0.7290$, and \textit{z-score} improves it only slightly to $0.7251$ ($-0.0039$), confirming Herlocker et al.'s recommendation that deviation-from-mean gives almost all the benefit with less complexity.
+{\small
+In \textbf{H4}, skipping rating normalization (\textit{None}) produces a terrible MAE of $1.0500$ and RMSE of $1.3701$. Not only do generous and harsh raters have different baselines, but multiplying raw 1--5 ratings by negative Pearson weights pulls predictions downward toward $0$ (then clipped to $1.0$). Subtracting each user's mean (\textit{deviation-from-mean}) immediately cuts MAE to $0.7290$ (RMSE $0.9365$), and \textit{z-score} improves it only slightly to $0.7251$ ($-0.0039$ MAE, RMSE $0.9338$), confirming Herlocker et al.'s recommendation that deviation-from-mean gives almost all the benefit with less complexity. In \texttt{user\_knn.py}, \textit{z-score} uses sample standard deviation (\texttt{ddof=1}) and guards zero-variance raters ($\sigma_u \le 10^{-12}$) by setting their standardized deviation to $0$.
 
-In \textbf{H5}, Herlocker's \textit{bias-from-mean} baseline achieves $0.7576$ MAE (right near the $\sim 0.76$ sanity target), easily beating \textit{item mean} ($0.8178$) and \textit{global mean} ($0.9494$) with $100\%$ coverage; both personalized $k$NN engines beat bias-from-mean by roughly $0.028$ MAE at $x=0.8$. This agrees with Herlocker et al.\ (Fig.~10: $0.7982$ vs.\ $0.8277$), because adding the active user's baseline $\bar{r}_a$ to the item's average deviation removes systematic user generosity or severity bias that item averages ignore.
-\end{multicols}
+\vspace{4pt}
+In \textbf{H5}, Herlocker's \textit{bias-from-mean} baseline achieves $0.7576$ MAE (right near the $\sim 0.76$ sanity target), cutting error by $0.1918$ over \textit{global mean} ($0.9494$) and $0.0602$ over \textit{item mean} ($0.8178$). This agrees with Herlocker et al.\ (Fig.~10: $0.7982$ vs.\ $0.8277$), because adding the active user's baseline $\bar{r}_a$ to the item's average deviation removes systematic user generosity or severity bias that item averages ignore.
 
-% --- TABLE 5 & FIGURES H4/H5 (SINGLE COLUMN) ---
-\begin{table}[H]
+\vspace{4pt}
+In \texttt{baselines.py}, all three baselines guarantee $100.00\%$ coverage via training-only fallbacks: unseen items default to \texttt{global\_mean\_} (for \textit{item mean}) or $0.0$ offset (for \textit{bias-from-mean}), and predictions are clipped to $[1.0, 5.0]$. At $x=0.8$, both personalized $k$NN engines still beat \textit{bias-from-mean} by roughly $0.028$ MAE.
+}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.52\textwidth}
+\vspace{8pt}
 \centering
-\footnotesize
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.90}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llccc}
 \toprule
 \rowcolor{darkcharcoal}
@@ -383,32 +412,26 @@ H5 & Item Mean & $0.8178 \pm 0.0006$ & $1.0256 \pm 0.0008$ & $100.00 \pm 0.00$ \
 \rowcolor{accentsoft}
 H5 & Bias-from-Mean & $\mathbf{0.7576 \pm 0.0006}$ & $0.9628 \pm 0.0011$ & $100.00 \pm 0.00$ \\
 \bottomrule
-\end{tabular}
-\caption{H4 (Normalization) and H5 (Baselines) at $x=0.8$ (3-seed mean $\pm$ std).}
+\end{tabular}%
+}
+\captionof{table}{H4 (Normalization) and H5 (Baselines) at $x=0.8$ (3-seed mean $\pm$ std).}
 \label{tab:h4h5}
-\end{table}
 
-\vspace{-6pt}
-\begin{figure}[H]
-\centering
-\begin{minipage}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig_H4_normalization.png}
-    \caption{H4: Rating normalization comparison.}
-    \label{fig:h4}
-\end{minipage}\hfill
-\begin{minipage}{0.48\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig_H5_baselines.png}
-    \caption{H5: Non-personalized baselines.}
-    \label{fig:h5}
+\vspace{6pt}
+\includegraphics[width=0.60\textwidth]{figures/fig_H4_normalization.png}
+\captionof{figure}{H4: Rating normalization comparison.}
+\label{fig:h4}
+
+\vspace{4pt}
+\includegraphics[width=0.60\textwidth]{figures/fig_H5_baselines.png}
+\captionof{figure}{H5: Non-personalized baselines.}
+\label{fig:h5}
 \end{minipage}
-\end{figure}
+\endgroup
 
 \newpage
 
-% --- SECTION 4.1 (TWO COLUMNS) ---
-\begin{multicols}{2}
+% --- SECTION 4.1 (SINGLE COLUMN) ---
 \section{\texorpdfstring{Sarwar et al.\ (2001): Item-Based CF (S1--S4)}{Sarwar et al. (2001): Item-Based CF (S1-S4)}}
 \label{sec:sarwar}
 Our default Item-$k$NN uses adjusted cosine similarity (with full-vector norms), $k=30$ positively similar items, and weighted-sum prediction. At $x=0.8$, it reaches $\text{MAE} = 0.7302 \pm 0.0020$ ($\text{RMSE} = 0.9345$, coverage $99.82\%$), essentially tied with User-$k$NN ($0.7290$) and well inside the $0.72$--$0.75$ sanity band.
@@ -417,7 +440,6 @@ Our default Item-$k$NN uses adjusted cosine similarity (with full-vector norms),
 In \textbf{S1}, adjusted cosine ($0.7302$) easily beats pure cosine ($0.7701$) by $0.0400$ and co-rated item Pearson ($0.8389$) by $0.1087$. Subtracting each user's average rating before comparing items removes user-leniency bias, which is why adjusted cosine is so effective. Notice that our pure cosine ($0.7701$) is noticeably better than Sarwar et al.'s Fig.~4 ($\sim 0.835$), even though Sarwar et al.\ (Sec.~3.1.1) also define pure cosine with full-vector L2 norms; because all MovieLens ratings are strictly positive ($r_{u,j} \in \{1,\dots,5\}$), pure cosine similarities are always non-negative and convex weighted sums already lie in $[1,5]$, so this gap likely reflects our $k=30$ neighbour selection and/or unspecified parameter or split choices in Sarwar et al.'s Fig.~4. To verify how much the denominator matters, we ran an ablation on adjusted cosine: switching from full-vector norms ($0.7302$) to co-rated-only norms with $|U_{i,j}| \ge 2$ ($0.7611 \pm 0.0015$, coverage $99.61\%$) hurts MAE by $0.0309$, because pairs sharing only 2--3 users get inflated similarities.
 
 In \textbf{S2}, MAE drops from $0.7317$ ($k=10$) to $0.7286$ ($k=20$) and $0.7302$ ($k=30$), then drifts gently upward to $0.7390$ at $k=200$. Sarwar et al.\ reported that the weighted-sum curve stays flat past $k=30$, whereas we observe a mild $+0.0088$ rise from $k=30$ to $200$ as less relevant items enter the average.
-\end{multicols}
 
 % --- TABLE 6 & FIGURES S1/S2 (SINGLE COLUMN) ---
 \begin{table}[H]
@@ -462,13 +484,11 @@ Pearson (Co-rated) & $0.8389 \pm 0.0004$ & $1.0467 \pm 0.0003$ & $99.51 \pm 0.04
 \end{minipage}
 \end{figure}
 
-% --- SECTION 4.2 (TWO COLUMNS) ---
-\begin{multicols}{2}
+% --- SECTION 4.2 (SINGLE COLUMN) ---
 \subsection{\texorpdfstring{Item vs.\ User Across Density (S3) --- Why Sarwar's Claim Flips}{Item vs. User Across Density (S3) - Why Sarwar's Claim Flips}}
 Sarwar et al.\ reported that item-based CF beat user-based CF at every training ratio $x$. Against our default User-$k$NN (with Herlocker's $n/50$ weighting), \textbf{that finding does not hold}: User-$k$NN beats Item-$k$NN at $x=0.2$ ($0.8402$ vs.\ $0.8452$), $x=0.3$ ($0.7944$ vs.\ $0.8034$), and $x=0.5$ ($0.7520$ vs.\ $0.7613$), ties within split noise at $x=0.8$ ($0.7290$ vs.\ $0.7302$), and only trails slightly at $x=0.9$ ($0.7231$ vs.\ $0.7219$). Even more striking, at sparse splits ($x \le 0.3$), the simple \textit{Bias-from-Mean} baseline ($0.7895$ at $x=0.2$) outperforms \textit{both} $k$NN models by over $0.05$ MAE with $100\%$ coverage!
 
 To test why Sarwar's claim flipped, we ran a control sweep using User-$k$NN \textit{without} $n/50$ significance weighting (\texttt{No Sig.}). Without $n/50$, User-$k$NN worsens to $0.8465$ ($x=0.2$), $0.8075$ ($x=0.3$), $0.7727$ ($x=0.5$), $0.7474$ ($x=0.8$), and $0.7401$ ($x=0.9$)---meaning Item-$k$NN wins at \textit{every single density}, reproducing Sarwar's exact conclusion! In short, Sarwar's user-based benchmark omitted Herlocker's $n/50$ shrinkage, and Item-$k$NN's uncentered weighted sum struggles when training ratings per user are sparse.
-\end{multicols}
 
 % --- TABLE 7 (SINGLE COLUMN) ---
 \begin{table}[H]
