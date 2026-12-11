@@ -484,7 +484,25 @@ Pearson (Co-rated) & $0.8389 \pm 0.0004$ & $1.0467 \pm 0.0003$ & $99.51 \pm 0.04
 \end{minipage}
 \end{figure}
 
+\vspace{4pt}
+Taken together, S1 and S2 mirror the core lesson from user-based CF: normalizing away user rating-scale bias is far more important than tuning neighbourhood size. Adjusted cosine ($0.7302$) achieves virtually the same accuracy as User-$k$NN ($0.7290$) at identical $99.82\%$ coverage, whereas uncentered pure cosine ($0.7701$) and co-rated item Pearson ($0.8389$) lag substantially behind. Once adjusted cosine is used, any moderate neighbourhood size in $k=10$--$50$ stays within $0.005$ MAE of the $k=20$ optimum ($0.7286$).
+
+\vspace{6pt}
+\begin{conclusionbox}
+{\footnotesize\bfseries\color{accent} KEY TAKEAWAYS: ITEM SIMILARITY \& NEIGHBOURHOOD SIZE (S1--S2)}
+\vspace{1pt}
+\begin{itemize}[topsep=2pt,partopsep=0pt,itemsep=2pt]
+    \item \textbf{User-mean centering is essential:} Adjusted cosine ($0.7302$) beats pure cosine ($0.7701$) and Pearson ($0.8389$) by removing rater-leniency bias before comparing items.
+    \item \textbf{Full-vector norms prevent inflation:} Co-rated denominators ($|U_{i,j}| \ge 2$) worsen MAE by $0.0309$ ($0.7611$) because pairs with 2--3 raters get inflated similarities.
+    \item \textbf{Compact neighbourhoods ($k=20$--$30$) work best:} MAE bottoms out at $k=20$ ($0.7286$) and $k=30$ ($0.7302$), then rises gently to $0.7390$ by $k=200$.
+\end{itemize}
+\end{conclusionbox}
+
+\newpage
+
 % --- SECTION 4.2 (SINGLE COLUMN) ---
+\begingroup
+\setlength{\intextsep}{5pt}
 \subsection{\texorpdfstring{Item vs.\ User Across Density (S3) --- Why Sarwar's Claim Flips}{Item vs. User Across Density (S3) - Why Sarwar's Claim Flips}}
 Sarwar et al.\ reported that item-based CF beat user-based CF at every training ratio $x$. Against our default User-$k$NN (with Herlocker's $n/50$ weighting), \textbf{that finding does not hold}: User-$k$NN beats Item-$k$NN at $x=0.2$ ($0.8402$ vs.\ $0.8452$), $x=0.3$ ($0.7944$ vs.\ $0.8034$), and $x=0.5$ ($0.7520$ vs.\ $0.7613$), ties within split noise at $x=0.8$ ($0.7290$ vs.\ $0.7302$), and only trails slightly at $x=0.9$ ($0.7231$ vs.\ $0.7219$). Even more striking, at sparse splits ($x \le 0.3$), the simple \textit{Bias-from-Mean} baseline ($0.7895$ at $x=0.2$) outperforms \textit{both} $k$NN models by over $0.05$ MAE with $100\%$ coverage!
 
@@ -549,19 +567,20 @@ $l=100$ & $0.7383 \pm 0.0006$ & $0.9555 \pm 0.0002$ & $98.67 \pm 0.01$ & & & & \
 \vspace{-6pt}
 \begin{figure}[H]
 \centering
-\begin{minipage}{0.56\textwidth}
+\begin{minipage}{0.54\textwidth}
     \centering
     \includegraphics[width=\textwidth]{figures/fig_S3_density_sweep.png}
     \caption{S3: Density sweep with No-Sig.\ control.}
     \label{fig:s3}
 \end{minipage}\hfill
-\begin{minipage}{0.41\textwidth}
+\begin{minipage}{0.40\textwidth}
     \centering
     \includegraphics[width=\textwidth]{figures/fig_S4_model_size.png}
     \caption{S4: Model size $l$ vs.\ MAE and coverage.}
     \label{fig:s4}
 \end{minipage}
 \end{figure}
+\endgroup
 
 \newpage
 
