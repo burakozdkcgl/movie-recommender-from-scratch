@@ -2,7 +2,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[top=1.7cm,bottom=1.55cm,left=1.5cm,right=1.5cm,headheight=18pt]{geometry}
+\usepackage[top=1.75cm,bottom=1.55cm,left=1.5cm,right=1.5cm,headheight=18pt,headsep=0.55cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
@@ -15,6 +15,7 @@
 \usepackage{fancyhdr}
 \usepackage[table]{xcolor}
 \usepackage[most]{tcolorbox}
+\usepackage{lastpage}
 \usepackage{hyperref}
 
 % --- CHARCOAL & TERRACOTTA EDITORIAL PALETTE ---
@@ -58,14 +59,10 @@
 % --- HEADERS & FOOTERS ---
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\scriptsize\color{midgray}Herlocker et al.\ (1999) \& Sarwar et al.\ (2001) on MovieLens-100K}
-\fancyhead[R]{\scriptsize\bfseries\color{accent}DAP Term Project}
-\fancyfoot[L]{\scriptsize\color{midgray}\StudentOneName{} \& \StudentTwoName{}}
-\fancyfoot[R]{\scriptsize\color{darkcharcoal}\textbf{Page \thepage}}
-\renewcommand{\headrulewidth}{0.6pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{accent!70}\leaders\hrule height \headrulewidth\hfill}}
-\renewcommand{\footrulewidth}{0.4pt}
-\renewcommand{\footrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \footrulewidth\hfill}}
+\fancyheadoffset[R]{0.55cm}
+\fancyhead[R]{\small\bfseries\color{black}\thepage/\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
 
 % --- SECTION & SUBSECTION STYLING (SHARP CORNERS) ---
 \titleformat{\section}
@@ -94,10 +91,10 @@
     rightrule=0pt,
     toprule=0pt,
     bottomrule=1.5pt,
-    top=9pt,
-    bottom=9pt,
-    left=12pt,
-    right=12pt
+    top=6pt,
+    bottom=6pt,
+    left=11pt,
+    right=11pt
 }
 
 \newtcolorbox{conclusionbox}{
@@ -118,58 +115,54 @@
 \input{student-info.tex}
 
 \begin{document}
-\thispagestyle{empty}
 
 % --- TITLE BANNER (SINGLE COLUMN, SHARP CORNERS) ---
 \begin{bannerbox}
-    {\scriptsize\bfseries\color{accentlight}DATA ACQUISITION AND PROCESSING \quad\textbullet\quad TERM PROJECT \quad\textbullet\quad DECEMBER 2026}\\[4pt]
+    {\scriptsize\bfseries\color{white}DATA ACQUISITION AND PROCESSING \quad\textbullet\quad TERM PROJECT \quad\textbullet\quad DECEMBER 2026}\\[4pt]
     {\Large\bfseries\color{white} Reproducing Herlocker et al.\ (1999) and Sarwar et al.\ (2001) on MovieLens-100K}\\[5pt]
-    {\small\color{lightgraybg} \textbf{\StudentOneName{}} (\texttt{\StudentOneNumber}) \quad\textcolor{accentlight}{\&}\quad \textbf{\StudentTwoName{}} (\texttt{\StudentTwoNumber})}
+    {\small\color{lightgraybg} \textbf{\StudentOneName{}} (\texttt{\StudentOneNumber}) \quad\textcolor{white}{\&}\quad \textbf{\StudentTwoName{}} (\texttt{\StudentTwoNumber})}
 \end{bannerbox}
 
-\vspace{6pt}
+\vspace{3pt}
 
 % --- ABSTRACT (SINGLE COLUMN, BOXLESS EDITORIAL STYLE) ---
 {\color{accent}\hrule height 0.8pt}
-\vspace{4pt}
-{\footnotesize\bfseries\color{accent} ABSTRACT}\\[2pt]
-{\small
-Collaborative filtering (CF) is one of the foundational ideas behind modern recommender systems, and two classic GroupLens papers---Herlocker et al.\ (SIGIR 1999) on user-based $k$NN and Sarwar et al.\ (WWW 2001) on item-based $k$NN---still shape how we think about neighbourhood models today. In this project, we build both engines from scratch in pure NumPy and pandas (no off-the-shelf CF libraries) and run all nine of their core experiments side-by-side on the public MovieLens-100K dataset. To keep the comparison fair and leak-free, every statistic and similarity matrix is computed strictly on the training split, every experiment changes only one knob at a time, and every number is averaged over three random seeds (1, 2, 3) with MAE, RMSE, and prediction coverage reported together.
-
 \vspace{3pt}
-On the user-based side, all five of Herlocker et al.'s main lessons hold up cleanly: $n/50$ significance weighting gives a bigger boost than switching similarity metrics, \textit{best-$n$} avoids the huge coverage collapse of weight thresholding, deviation-from-mean normalization beats unnormalized weighted averages by over $0.32$ MAE, and bias-from-mean easily outperforms item and global averages. On the item-based side, adjusted cosine clearly wins among item similarities, but two headline claims need a closer look: (1) item-based $k$NN does \textit{not} beat our tuned user-based $k$NN on sparse splits ($x \le 0.5$)---a control run without $n/50$ weighting confirms that Herlocker's significance shrinkage is what flips the winner; and (2) small pre-computed item models ($l=25$) leave $13.35\%$ of test pairs uncovered (dropping coverage from $99.82\%$ to $86.65\%$), a hidden cost that accuracy-only plots miss.
+{\footnotesize\bfseries\color{accent} ABSTRACT}\\[1.5pt]
+{\footnotesize
+We reproduce two classic GroupLens collaborative filtering (CF) papers---Herlocker et al.\ (SIGIR 1999, user-based $k$NN) and Sarwar et al.\ (WWW 2001, item-based $k$NN)---from scratch in pure NumPy/pandas across all nine core experiments on MovieLens-100K. To ensure a fair, leak-free benchmark, all statistics and similarity matrices are learned strictly on the training split, one knob is varied at a time, and results are averaged over three seeds $\{1, 2, 3\}$ reporting MAE, RMSE, and coverage. On the user-based side, all five of Herlocker et al.'s lessons hold: $n/50$ significance weighting outperforms switching similarity metrics, \textit{best-$n$} avoids the coverage collapse of weight thresholding, deviation-from-mean beats unnormalized averages by $>0.32$ MAE, and bias-from-mean beats item/global averages. On the item-based side, adjusted cosine wins clearly, yet two headline claims require nuance: (1) Item-$k$NN does \textit{not} beat tuned User-$k$NN on sparse splits ($x \le 0.5$)---a control without $n/50$ confirms significance shrinkage flips the winner; and (2) compact item models ($l=25$) drop coverage from $99.82\%$ to $86.65\%$ ($13.35\%$ uncovered), a cost hidden by accuracy-only plots.
 }
-\vspace{4pt}
+\vspace{3pt}
 {\color{rulegray}\hrule height 0.6pt}
-\vspace{4pt}
+\vspace{2pt}
 
 % --- SECTION 1 (TWO COLUMNS) ---
 \begin{multicols}{2}
 \section{Introduction and Dataset}
-When you open a movie platform and see a predicted star rating next to a film you have never watched, a recommender system is quietly comparing your past taste with thousands of other users and movies. Two landmark papers from the GroupLens team at the University of Minnesota laid out the blueprint for how neighbourhood-based collaborative filtering works:
+When a movie platform predicts your star rating for an unseen film, a recommender system compares your history with other users and items. Two GroupLens (University of Minnesota) papers defined neighbourhood CF:
 \begin{itemize}
-    \item \textbf{Herlocker et al.\ (SIGIR 1999)} broke user-based $k$NN into three modular decisions---how to weight neighbours, how to select them, and how to normalize ratings---and tested each piece one by one.
-    \item \textbf{Sarwar et al.\ (WWW 2001)} flipped the problem on its side: instead of matching users to users, they matched items to items, pre-computed a compact top-$l$ item model, and argued that item-based CF beats user-based CF across all data densities.
+    \item \textbf{Herlocker et al.\ (SIGIR 1999)} decomposed user-based $k$NN into neighbour weighting, selection, and rating normalization, testing each independently.
+    \item \textbf{Sarwar et al.\ (WWW 2001)} matched items instead of users, pre-computing a compact top-$l$ model and arguing item-based CF beats user-based CF across all densities.
 \end{itemize}
-Because both papers evaluate predictions with Mean Absolute Error (MAE) on MovieLens data, we can put them on the exact same testbench and see which findings still hold on public MovieLens-100K---and why some of them change.
+Evaluating both with MAE on public MovieLens-100K lets us test which findings still hold---and why some change.
 
 \subsection{Acquiring, Auditing, and Exploring MovieLens-100K}
-Our pipeline (\texttt{data\_pipeline.py}) automatically downloads \texttt{ml-100k.zip} from GroupLens and loads \texttt{u.data} (ratings) and \texttt{u.item} (movie titles). Before splitting anything, we run a quick sanity audit on the raw table:
+Our pipeline (\texttt{data\_pipeline.py}) downloads \texttt{ml-100k.zip} and loads \texttt{u.data} (ratings) and \texttt{u.item} (titles). A pre-split sanity audit confirms:
 \begin{itemize}
-    \item \textbf{Missing values \& duplicates:} 0 rows have missing IDs or ratings, and 0 duplicate \texttt{(user\_id, item\_id)} pairs exist.
-    \item \textbf{Valid rating scale:} All 100,000 ratings fall cleanly in $\{1, 2, 3, 4, 5\}$ (0 out-of-range rows).
-    \item \textbf{Keeping blanks as \texttt{NaN}:} Unrated cells in the $943 \times 1{,}682$ user--item matrix are kept strictly as \texttt{NaN}. Filling missing ratings with $0$ would treat ``never watched'' as worse than a 1-star review and corrupt every user mean, item mean, and similarity score.
+    \item \textbf{Missing values \& duplicates:} 0 missing IDs/ratings and 0 duplicate \texttt{(user\_id, item\_id)} pairs.
+    \item \textbf{Valid scale:} All 100,000 ratings lie cleanly in $\{1, 2, 3, 4, 5\}$ (0 out-of-range).
+    \item \textbf{Blanks as \texttt{NaN}:} Unrated cells in the $943 \times 1{,}682$ matrix stay \texttt{NaN}; filling with $0$ would treat ``unwatched'' as worse than 1 star and corrupt means and similarities.
 \end{itemize}
-As Table~\ref{tab:dataset} and Figure~\ref{fig:eda} show, the matrix is $93.70\%$ empty, and ratings are heavily skewed toward 3--4 stars (over $61\%$ of all ratings). Even more importantly for neighbourhood methods, film popularity has a steep long tail: half of all movies have 27 or fewer ratings (some have just 1), while the most popular movie has 583.
+As Table~\ref{tab:dataset} and Figure~\ref{fig:eda} show, the matrix is $93.70\%$ empty, $>61\%$ of ratings are 3--4 stars, and film popularity has a steep long tail: half of all movies have $\le 27$ ratings (min 1, max 583).
 \end{multicols}
 
 % --- TABLE 1 & FIGURE 1 (SINGLE COLUMN) ---
+\vspace{-4pt}
 \begin{table}[H]
 \centering
-\caption{MovieLens-100K descriptive statistics after cleaning.}
-\label{tab:dataset}
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{0.92}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{ll|ll}
 \toprule
@@ -185,15 +178,19 @@ Duplicates / out-of-range & 0 / 0 & Rating distribution (1--5 stars) & 6.1k / 11
 \bottomrule
 \end{tabular}%
 }
+\caption{MovieLens-100K descriptive statistics after cleaning.}
+\label{tab:dataset}
 \end{table}
 
-\vspace{-6pt}
+\vspace{-2pt}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig0_eda.png}
-\caption{Exploratory analysis of MovieLens-100K: (a) 1--5 star rating counts, (b) ratings per user (min 20, median 65), and (c) long-tail ratings per film (median 27).}
+\includegraphics[width=0.95\textwidth]{figures/fig0_eda.png}
+\caption{MovieLens-100K EDA: (a) 1--5 star counts, (b) ratings/user (med 65), and (c) long-tail ratings/film (med 27).}
 \label{fig:eda}
 \end{figure}
+
+\clearpage
 
 % --- SECTION 2 (TWO COLUMNS) ---
 \begin{multicols}{2}
@@ -234,8 +231,6 @@ Every paper leaves a few implementation details open. We documented five explici
 % --- TABLE 2 (SINGLE COLUMN) ---
 \begin{table}[H]
 \centering
-\caption{Internal validation split check (selected configurations; seed 1, 80/20 of training data; test set untouched).}
-\label{tab:val}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
@@ -252,7 +247,11 @@ User-$k$NN thresh & $|w|>0.2$ & $0.7492$ & $0.9689$ & $81.76$ & Item-$k$NN $l$ &
 \bottomrule
 \end{tabular}%
 }
+\caption{Internal validation split check (selected configurations; seed 1, 80/20 of training data; test set untouched).}
+\label{tab:val}
 \end{table}
+
+\newpage
 
 % --- SECTION 3.1 (TWO COLUMNS) ---
 \begin{multicols}{2}
@@ -268,8 +267,6 @@ In \textbf{H2}, turning on $n/50$ significance weighting drops Pearson MAE by $0
 % --- TABLE 3 & FIGURES H1/H2 (SINGLE COLUMN) ---
 \begin{table}[H]
 \centering
-\caption{H1 \& H2: User similarity and $n/50$ significance weighting at $x=0.8$ (3-seed mean $\pm$ std).}
-\label{tab:h1h2}
 \footnotesize
 \begin{tabular}{llccc}
 \toprule
@@ -286,6 +283,8 @@ H2 & Spearman (None) & $0.7542 \pm 0.0020$ & $0.9604 \pm 0.0034$ & $99.82 \pm 0.
 H2 & Raw Cosine (None) & $0.7365 \pm 0.0007$ & $0.9439 \pm 0.0014$ & $99.82 \pm 0.02$ \\
 \bottomrule
 \end{tabular}
+\caption{H1 \& H2: User similarity and $n/50$ significance weighting at $x=0.8$ (3-seed mean $\pm$ std).}
+\label{tab:h1h2}
 \end{table}
 
 \vspace{-6pt}
@@ -316,8 +315,6 @@ Weight thresholding tells the opposite story: at $\tau=0.3$, coverage drops to $
 % --- TABLE 4 & FIGURES H3 (SINGLE COLUMN) ---
 \begin{table}[H]
 \centering
-\caption{H3a (Best-$n$) and H3b (Weight Threshold) at $x=0.8$ (3-seed mean $\pm$ std).}
-\label{tab:h3}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
@@ -338,6 +335,8 @@ All     & $0.7378 \pm 0.0017$ & $0.9404 \pm 0.0033$ & $99.82 \pm 0.02$ & & & & \
 \bottomrule
 \end{tabular}%
 }
+\caption{H3a (Best-$n$) and H3b (Weight Threshold) at $x=0.8$ (3-seed mean $\pm$ std).}
+\label{tab:h3}
 \end{table}
 
 \vspace{-6pt}
@@ -368,8 +367,6 @@ In \textbf{H5}, Herlocker's \textit{bias-from-mean} baseline achieves $0.7576$ M
 % --- TABLE 5 & FIGURES H4/H5 (SINGLE COLUMN) ---
 \begin{table}[H]
 \centering
-\caption{H4 (Normalization) and H5 (Baselines) at $x=0.8$ (3-seed mean $\pm$ std).}
-\label{tab:h4h5}
 \footnotesize
 \begin{tabular}{llccc}
 \toprule
@@ -387,6 +384,8 @@ H5 & Item Mean & $0.8178 \pm 0.0006$ & $1.0256 \pm 0.0008$ & $100.00 \pm 0.00$ \
 H5 & Bias-from-Mean & $\mathbf{0.7576 \pm 0.0006}$ & $0.9628 \pm 0.0011$ & $100.00 \pm 0.00$ \\
 \bottomrule
 \end{tabular}
+\caption{H4 (Normalization) and H5 (Baselines) at $x=0.8$ (3-seed mean $\pm$ std).}
+\label{tab:h4h5}
 \end{table}
 
 \vspace{-6pt}
@@ -406,6 +405,8 @@ H5 & Bias-from-Mean & $\mathbf{0.7576 \pm 0.0006}$ & $0.9628 \pm 0.0011$ & $100.
 \end{minipage}
 \end{figure}
 
+\newpage
+
 % --- SECTION 4.1 (TWO COLUMNS) ---
 \begin{multicols}{2}
 \section{\texorpdfstring{Sarwar et al.\ (2001): Item-Based CF (S1--S4)}{Sarwar et al. (2001): Item-Based CF (S1-S4)}}
@@ -421,8 +422,6 @@ In \textbf{S2}, MAE drops from $0.7317$ ($k=10$) to $0.7286$ ($k=20$) and $0.730
 % --- TABLE 6 & FIGURES S1/S2 (SINGLE COLUMN) ---
 \begin{table}[H]
 \centering
-\caption{S1 (Item Similarity + Norm Ablation) and S2 ($k$ Sweep) at $x=0.8$ (3-seed mean $\pm$ std).}
-\label{tab:s1s2}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
@@ -442,6 +441,8 @@ Pearson (Co-rated) & $0.8389 \pm 0.0004$ & $1.0467 \pm 0.0003$ & $99.51 \pm 0.04
 \bottomrule
 \end{tabular}%
 }
+\caption{S1 (Item Similarity + Norm Ablation) and S2 ($k$ Sweep) at $x=0.8$ (3-seed mean $\pm$ std).}
+\label{tab:s1s2}
 \end{table}
 
 \vspace{-6pt}
@@ -472,8 +473,6 @@ To test why Sarwar's claim flipped, we ran a control sweep using User-$k$NN \tex
 % --- TABLE 7 (SINGLE COLUMN) ---
 \begin{table}[H]
 \centering
-\caption{S3: Density sweep across $x \in \{0.2, 0.3, 0.5, 0.8, 0.9\}$ (MAE $\pm$ std; RMSE, Coverage \%).}
-\label{tab:s3}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
@@ -492,6 +491,8 @@ $0.9$ & $\mathbf{0.7219 \pm 0.0060}$ ($0.9237$, $99.86 \pm 0.01\%$) & $0.7231 \p
 \bottomrule
 \end{tabular}%
 }
+\caption{S3: Density sweep across $x \in \{0.2, 0.3, 0.5, 0.8, 0.9\}$ (MAE $\pm$ std; RMSE, Coverage \%).}
+\label{tab:s3}
 \end{table}
 
 % --- SECTION 4.3 & 4.4 (TWO COLUMNS) ---
@@ -506,8 +507,6 @@ While MAE measures rating accuracy, checking actual top-$N$ lists (from the note
 % --- TABLE 8 & FIGURES S3/S4 (SINGLE COLUMN) ---
 \begin{table}[H]
 \centering
-\caption{S4: Item model size $l$ sweep at $x=0.8$ (3-seed mean $\pm$ std).}
-\label{tab:s4}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
@@ -523,6 +522,8 @@ $l=100$ & $0.7383 \pm 0.0006$ & $0.9555 \pm 0.0002$ & $98.67 \pm 0.01$ & & & & \
 \bottomrule
 \end{tabular}%
 }
+\caption{S4: Item model size $l$ sweep at $x=0.8$ (3-seed mean $\pm$ std).}
+\label{tab:s4}
 \end{table}
 
 \vspace{-6pt}
@@ -542,14 +543,14 @@ $l=100$ & $0.7383 \pm 0.0006$ & $0.9555 \pm 0.0002$ & $98.67 \pm 0.01$ & & & & \
 \end{minipage}
 \end{figure}
 
+\newpage
+
 % --- SECTION 5: TABLES (SINGLE COLUMN) ---
 \section{Paper vs.\ Ours Comparison, Limitations, and Conclusion}
 Tables~\ref{tab:paper_herlocker} and \ref{tab:paper_sarwar} summarize all nine experiments against the original papers.
 
 \begin{table}[H]
 \centering
-\caption{Paper vs.\ Ours --- Herlocker et al.\ (1999) summary.}
-\label{tab:paper_herlocker}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
@@ -568,13 +569,13 @@ H5 & Bias-from-mean $>$ item mean & Bias-from-mean ($0.7576$) $>$ item mean ($0.
 \bottomrule
 \end{tabular}%
 }
+\caption{Paper vs.\ Ours --- Herlocker et al.\ (1999) summary.}
+\label{tab:paper_herlocker}
 \end{table}
 
 \vspace{-6pt}
 \begin{table}[H]
 \centering
-\caption{Paper vs.\ Ours --- Sarwar et al.\ (2001) summary.}
-\label{tab:paper_sarwar}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
@@ -592,6 +593,8 @@ S4 & Small $l$ almost as accurate & $l=25$ MAE $0.7572$ ($+0.0271$) and coverage
 \bottomrule
 \end{tabular}%
 }
+\caption{Paper vs.\ Ours --- Sarwar et al.\ (2001) summary.}
+\label{tab:paper_sarwar}
 \end{table}
 
 % --- LIMITATIONS & CONCLUSION (TWO COLUMNS) ---
