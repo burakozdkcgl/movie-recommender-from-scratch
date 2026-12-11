@@ -593,7 +593,7 @@ Tables~\ref{tab:paper_herlocker} and \ref{tab:paper_sarwar} summarize all nine e
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{7.8cm}>{\raggedright\arraybackslash}p{2.3cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{7.7cm}>{\raggedright\arraybackslash}p{2.2cm}}
 \toprule
 \rowcolor{darkcharcoal}
 \thdr{Finding} & \thdr{Paper} & \thdr{Ours (3-seed mean at $x=0.8$)} & \thdr{Holds?} \\
@@ -618,7 +618,7 @@ H5 & Bias-from-mean $>$ item mean & Bias-from-mean ($0.7576$) $>$ item mean ($0.
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{7.8cm}>{\raggedright\arraybackslash}p{2.3cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{7.7cm}>{\raggedright\arraybackslash}p{2.2cm}}
 \toprule
 \rowcolor{darkcharcoal}
 \thdr{Finding} & \thdr{Paper} & \thdr{Ours (3-seed mean)} & \thdr{Holds?} \\
@@ -636,20 +636,26 @@ S4 & Small $l$ almost as accurate & $l=25$ MAE $0.7572$ ($+0.0271$) and coverage
 \label{tab:paper_sarwar}
 \end{table}
 
-% --- LIMITATIONS & CONCLUSION (TWO COLUMNS) ---
-\begin{multicols}{2}
+% --- LIMITATIONS & CONCLUSION (SINGLE COLUMN) ---
 \subsection{Honest Limitations}
-\begin{enumerate}
+\begin{enumerate}[topsep=2pt,itemsep=3pt]
     \item \textbf{Protocol mismatch with Paper~1 \& scope:} Herlocker et al.\ tested on an internal MovieLens snapshot (1,173 users) by withholding 5 ratings per test user and used \textit{best-50} for H1--H2, whereas we follow Sarwar's random percentage split on public MovieLens-100K with \textit{best-30}. Outside the 9 core experiments, additional variants from the papers (ROC-4, variance weighting, combined selection, regression-based item prediction, and S4 runtime/throughput) were not implemented.
     \item \textbf{Sensitivity to under-specified choices:} Small implementation details---full-vector vs.\ co-rated adjusted cosine norms ($0.7302$ vs.\ $0.7611$), negative weights, rating clipping, and whether the user baseline includes $n/50$ weighting---shift MAE by $0.01$--$0.03$ and can reverse headline comparisons.
     \item \textbf{Seed noise:} Across seeds $\{1, 2, 3\}$, MAE population std (\texttt{ddof=0}) is $0.001$--$0.003$ at $x=0.8$ (and $0.0060$ at $x=0.9$ for Item-$k$NN), so differences smaller than $\sim 0.003$ (such as $0.7290$ vs.\ $0.7302$) are indistinguishable from split noise.
+    \item \textbf{Sparse-support artefacts in Top-$N$ lists:} Without a minimum support filter, both User-$k$NN and Item-$k$NN can assign $5.000$ predicted ratings to obscure films with only 1--8 training ratings (Section~4.4), showing that rating accuracy (MAE) alone does not guarantee strong top-$N$ recommendation quality.
 \end{enumerate}
 
-\columnbreak
+\vspace{8pt}
 \begin{conclusionbox}
-{\footnotesize\bfseries\color{accent} CONCLUSION}\\[2pt]
-Reproducing both papers side-by-side shows why controlled baselines and coverage reporting matter. Herlocker et al.'s core design rules ($n/50$ significance weighting, \textit{best-$n$}, deviation-from-mean, and bias-from-mean) are remarkably robust. At the same time, Sarwar et al.'s claim that item-based CF beats user-based CF at every density only holds when user-based CF lacks $n/50$ shrinkage, and compact item models ($l=25$) trade away over $13\%$ of coverage that MAE-only plots conceal.
+{\footnotesize\bfseries\color{accent} CONCLUSION}
+
+\vspace{2pt}
+Reproducing both papers side-by-side on public MovieLens-100K demonstrates why controlled baselines, explicit documentation of under-specified details, and joint accuracy--coverage reporting are essential when evaluating recommender systems:
+\begin{itemize}[topsep=2pt,partopsep=0pt,itemsep=2pt]
+    \item \textbf{Herlocker et al.'s (1999) user-based principles are highly robust:} $n/50$ significance weighting ($-0.0184$ to $-0.0210$ MAE), \textit{best-$n$} selection ($99.82\%$ coverage vs.\ $34.14\%$ under $|w|>0.5$), deviation-from-mean normalization ($0.7290$ vs.\ $1.0500$ unnormalized), and bias-from-mean ($0.7576$) all reproduce cleanly.
+    \item \textbf{Sarwar et al.'s (2001) headline claims require careful qualification:} Adjusted cosine clearly wins among item similarities ($0.7302$), yet Item-$k$NN only beats User-$k$NN across all densities when User-$k$NN omits $n/50$ shrinkage; with $n/50$ enabled, User-$k$NN leads at $x \le 0.5$ and ties at $x=0.8$.
+    \item \textbf{Accuracy-only evaluation hides coverage costs:} Compact pre-computed item models ($l=25$) trade away $13.35\%$ of predictions ($86.65\%$ coverage), and at very sparse splits ($x \le 0.3$) simple bias-from-mean ($0.7895$ at $x=0.2$, $100\%$ coverage) outperforms both $k$NN engines.
+\end{itemize}
 \end{conclusionbox}
-\end{multicols}
 
 \end{document}
