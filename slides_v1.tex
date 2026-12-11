@@ -1,0 +1,169 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{whale}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\input{student-info.tex}
+
+\title[\texorpdfstring{Reproducing Herlocker '99 \& Sarwar '01}{Reproducing Herlocker 99 and Sarwar 01}]{Reproducing Two Classic Collaborative-Filtering Papers on MovieLens-100K}
+\subtitle{Herlocker et al.\ (SIGIR 1999) \& Sarwar et al.\ (WWW 2001)}
+\author[\StudentShortAuthors]{\StudentOneName{} (\texttt{\StudentOneNumber}) \\ \StudentTwoName{} (\texttt{\StudentTwoNumber})}
+\institute[DAP]{Data Acquisition and Processing --- Term Project}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{What We Built \& How We Tested It}
+\small
+\textbf{From scratch in NumPy / pandas (no CF libraries):} MovieLens-100K (943 users, 1,682 films, 100k ratings, 93.70\% sparse; blanks kept as \texttt{NaN}), tunable \textbf{User-$k$NN} (Herlocker et al.\ 1999), \textbf{Item-$k$NN} (Sarwar et al.\ 2001), and 3 baselines (Global, Item, Bias-from-Mean).\\
+\textbf{Protocol:} Change 1 component at a time across \textbf{3 seeds (1, 2, 3)}; report \textbf{MAE ($\pm$ std)} and \textbf{Coverage (\%)} (with \textbf{RMSE} in report/notebook). Hyperparameters checked on an internal 80/20 validation split.
+\vspace{0.15cm}
+\begin{center}
+\includegraphics[width=0.92\textwidth]{figures/fig0_eda.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Sanity Check \& Non-Personalized Baselines (H5)}
+\begin{columns}
+\begin{column}{0.52\textwidth}
+\begin{table}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model ($x=0.8$, 3 seeds)} & \textbf{MAE $\pm$ std} & \textbf{Cov.} \\
+\midrule
+Global Mean & $0.9494 \pm 0.0009$ & $100.00\%$ \\
+Item Mean & $0.8178 \pm 0.0006$ & $100.00\%$ \\
+Bias-from-Mean & $0.7576 \pm 0.0006$ & $100.00\%$ \\
+\midrule
+User-$k$NN (default) & $\mathbf{0.7290 \pm 0.0017}$ & $99.82\%$ \\
+Item-$k$NN (default) & $\mathbf{0.7302 \pm 0.0020}$ & $99.82\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\vspace{0.2cm}
+\begin{itemize}
+    \item Bias-from-Mean ($\approx 0.76$) beats Item Mean by $0.0602$.
+    \item Both $k$NN engines land cleanly in $[0.72, 0.75]$ and beat Bias-from-Mean by $\sim 0.028$.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\includegraphics[width=\textwidth]{figures/fig_H5_baselines.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Finding 1 (Reproduced): Weighting \& Normalization Matter Most}
+\begin{columns}
+\begin{column}{0.48\textwidth}
+\includegraphics[width=\textwidth]{figures/fig_H2_significance_weighting.png}
+\end{column}
+\begin{column}{0.48\textwidth}
+\includegraphics[width=\textwidth]{figures/fig_H4_normalization.png}
+\end{column}
+\end{columns}
+\vspace{0.2cm}
+\begin{itemize}
+    \item \textbf{H1:} Pearson ($0.7290$) $\approx$ Spearman ($0.7331$) $>$ Raw Cosine ($0.7397$) \textit{(all $99.82\%$ cov.)}.
+    \item \textbf{H2:} $n/50$ improves Pearson by $-0.0184$ (bigger than H1's gap!), but slightly hurts Raw Cosine ($0.7365 \to 0.7397$; its full-vector norm already penalizes small overlap; \textit{all $99.82\%$ cov.}).
+    \item \textbf{H4:} Deviation-from-mean ($0.7290$) crushes raw weighted avg ($1.0500$); z-score ($0.7251$) adds only $0.0039$ \textit{(all $99.82\%$ cov.)}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Finding 2 (Reproduced): Best-$n$ Beats Thresholding (Coverage!)}
+\begin{columns}
+\begin{column}{0.48\textwidth}
+\includegraphics[width=\textwidth]{figures/fig_H3a_best_n.png}
+\end{column}
+\begin{column}{0.48\textwidth}
+\includegraphics[width=\textwidth]{figures/fig_H3b_threshold.png}
+\end{column}
+\end{columns}
+\vspace{0.2cm}
+\begin{itemize}
+    \item \textbf{Best-$n$:} Sweet spot at $k=30$ ($\text{MAE}=0.7290$, $\text{Cov}=99.82\%$).
+    \item \textbf{Threshold $|w|>\tau$:} At $\tau=0.5$, MAE worsens to $0.7802$ and \textbf{coverage collapses to $34.14\%$}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Finding 3 (Did NOT Reproduce): Item vs.\ User Across Density (S3)}
+\scriptsize
+\textbf{Sarwar et al.\ (2001):} Item-item beats user-user at \textit{every} $x$. \quad
+\textbf{Our result:} \textbf{Does NOT hold vs.\ tuned User-$k$NN!}
+\begin{itemize}\setlength{\itemsep}{1pt}
+    \item $x \le 0.5$: User-$k$NN ($n/50$) beats Item-$k$NN ($0.7520$ vs.\ $0.7613$ at $x=0.5$, both $\approx 99.6\%$ cov.).
+    \item $x \le 0.3$: \textbf{Bias-from-Mean} ($0.7895$ at $0.2$, $100\%$ cov.) beats \textit{both} $k$NN engines ($96.82\%$ Item vs.\ $94.72\%$ User cov.)!
+    \item \textbf{Control proof:} Removing $n/50$ from User-$k$NN flips the curve---Item-$k$NN wins at every $x$ ($0.8452$ vs.\ $0.8465$ at $0.2$; $0.7302$ vs.\ $0.7474$ at $0.8$).
+\end{itemize}
+\vspace{0.05cm}
+\begin{center}
+\includegraphics[width=0.80\textwidth]{figures/fig_S3_density_sweep.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Nuance (S4): Small Model Size $l$ Hides a Coverage Cost}
+\begin{columns}
+\begin{column}{0.48\textwidth}
+\includegraphics[width=\textwidth]{figures/fig_S4_model_size.png}
+\end{column}
+\begin{column}{0.50\textwidth}
+\begin{itemize}
+    \item \textbf{Sarwar (2001):} Small $l$ is almost as accurate as using all items.
+    \item \textbf{Ours:} At $l=25$, MAE is $0.7572$ ($+0.0271$ vs.\ All $0.7302$), \textbf{and coverage drops to $86.65\%$}.
+    \item \textbf{Why?} Only 40 of 2,653 uncovered test pairs (seed~1) are cold items; moderately active users (median 81 ratings) simply miss the top-25 neighbours.
+    \item \textbf{Lesson:} Always report coverage next to MAE!
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Paper vs.\ Ours: Full Scorecard (H1--H5, S1--S4)}
+\centering
+\scriptsize
+\begin{tabular}{lllc}
+\toprule
+\textbf{Exp} & \textbf{Paper Finding} & \textbf{Our Finding (3-seed mean)} & \textbf{Holds?} \\
+\midrule
+H1 & Spearman $\approx$ Pearson $>$ Cosine & Spear.\ $0.7331 \approx$ Pear.\ $0.7290 >$ Cos.\ $0.7397$ ($99.82\%$ cov.) & Yes \\
+H2 & $n/50$ gives large gain & $-0.0184$ on Pearson (hurts Cosine $+0.0032$; $99.82\%$ cov.) & Yes* \\
+H3 & Best-$n$ wins; threshold loses cov. & $k=30$: $0.7290$ ($99.82\%$); $|w|>0.5$: $0.7802$ ($34.14\%$) & Yes \\
+H4 & Dev-from-mean $\gg$ none; z-score $\approx$ & Dev.\ $0.7290 \ll$ None $1.0500$; z-score $0.7251$ ($99.82\%$ cov.) & Yes \\
+H5 & Bias-from-mean $>$ Item mean & Bias $0.7576 >$ Item $0.8178$ (Global $0.9494$; $100\%$ cov.) & Yes \\
+\midrule
+S1 & Adjusted cosine best & Adj.\ Cos $0.7302 >$ Cos $0.7701 >$ Pearson $0.8389$ ($\ge 99.51\%$) & Yes \\
+S2 & Improves to $k\approx 30$, then flat & Best at $k=20$ ($0.7286$), rises slightly to $0.7390$ ($99.82\%$) & Partial \\
+S3 & Item $>$ User at every $x$ & User ($n/50$) $>$ Item for $x \le 0.5$ ($\ge 94.72\%$); No-Sig.\ loses all & \textbf{No} \\
+S4 & Small $l$ almost as accurate & $l=25$: MAE $0.7572$, but coverage $= 86.65\%$ & Partial \\
+\bottomrule
+\end{tabular}
+\vspace{0.15cm}
+
+\tiny{*H2 holds for Pearson and Spearman correlation; $n/50$ slightly hurts Raw Cosine because its full-vector L2 norm already penalizes small overlaps.}
+\end{frame}
+
+\begin{frame}{Limitations \& Takeaways}
+\begin{itemize}
+    \item \textbf{Protocol differences vs.\ Paper 1:} Herlocker et al.\ used an internal 1,173-user snapshot (5 withheld ratings/user, \textit{best-50}), whereas we follow Sarwar's 80/20 random split on public ML-100K with \textit{best-30}.
+    \item \textbf{Under-specified details matter:} Full-vector vs.\ co-rated adjusted cosine norms ($0.7302$ vs.\ $0.7611$) and $n/50$ weighting on the user baseline can flip paper-level comparisons (as in S3).
+    \item \textbf{Split noise:} 3-seed std is $\approx 0.001$--$0.003$ at $x=0.8$; differences $< 0.003$ are noise.
+    \item \textbf{Always report coverage:} Accuracy-only curves (H3, S4) conceal abstentions.
+\end{itemize}
+\vspace{0.3cm}
+\centering
+\textbf{Thank you! Questions?}
+\end{frame}
+
+\end{document}
