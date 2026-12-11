@@ -193,20 +193,27 @@ Duplicates / out-of-range & 0 / 0 & Rating distribution (1--5 stars) & 6.1k / 11
 
 \clearpage
 
-% --- SECTION 2 (TWO COLUMNS) ---
-\begin{multicols}{2}
+% --- SECTION 2 (INTRO SINGLE COLUMN, 2.1 LEFT, 2.2+2.3 RIGHT) ---
 \section{Implementation Choices and Experimental Protocol}
 We implemented all models from scratch in vectorized NumPy (\texttt{user\_knn.py}, \texttt{item\_knn.py}, \texttt{baselines.py}) using explicit \texttt{user\_id} and \texttt{item\_id} index dictionaries instead of assuming contiguous 1-based IDs. To guarantee zero data leakage, user means $\bar{r}_u$, user standard deviations $\sigma_u$, item means $\bar{r}_i$, and similarity matrices are learned strictly from the training split. Every experiment runs across random train/test splits with seeds $\{1, 2, 3\}$ (default training share $x=0.8$), and we report 3-seed mean $\pm$ std for MAE, RMSE, and Coverage (\%). Whenever a model cannot find any valid neighbour for a test pair, it returns \texttt{NaN} and lowers coverage rather than counting the missing prediction as zero error.
 
+\begin{multicols}{2}
 \subsection{Formulas Implemented}
 For clarity, we summarize the exact formulas used in our engines:
+\begingroup
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
 \begin{itemize}
     \item \textbf{User-based similarity (Herlocker et al., Eq.~2--3 \& Sec.~5.2):} Given co-rated items $I_{a,u}$ between active user $a$ and neighbour $u$, Pearson correlation is
     \[
         w_{a,u} = \frac{\sum_{i \in I_{a,u}} (r_{a,i} - \bar{r}_a)(r_{u,i} - \bar{r}_u)}{\sqrt{\sum_{i \in I_{a,u}} (r_{a,i} - \bar{r}_a)^2}\,\sqrt{\sum_{i \in I_{a,u}} (r_{u,i} - \bar{r}_u)^2}},
     \]
     Spearman uses the same form on 1-based average ranks, and $n/50$ significance weighting scales the similarity by $\frac{\min(|I_{a,u}|, 50)}{50}$.
-    \item \textbf{User-based prediction (Herlocker et al., Eq.~1 \& Eq.~6):} Over the selected neighbourhood $N$, deviation-from-mean predicts $\hat{p}_{a,i} = \bar{r}_a + \frac{\sum_{u \in N} w_{a,u}(r_{u,i} - \bar{r}_u)}{\sum_{u \in N} |w_{a,u}|}$, while z-score replaces $(r_{u,i} - \bar{r}_u)$ with $(r_{u,i} - \bar{r}_u)/\sigma_u$ and multiplies the weighted sum by $\sigma_a$.
+    \item \textbf{User-based prediction (Herlocker et al., Eq.~1 \& Eq.~6):} Over the selected neighbourhood $N$, deviation-from-mean predicts
+    \[
+        \hat{p}_{a,i} = \bar{r}_a + \frac{\sum_{u \in N} w_{a,u}(r_{u,i} - \bar{r}_u)}{\sum_{u \in N} |w_{a,u}|},
+    \]
+    while z-score replaces $(r_{u,i} - \bar{r}_u)$ with $(r_{u,i} - \bar{r}_u)/\sigma_u$ and multiplies the weighted sum by $\sigma_a$.
     \item \textbf{Non-personalized baselines (Herlocker et al., Eq.~7--8):} Item mean predicts $\bar{r}_i$, and bias-from-mean predicts $\hat{p}_{a,i} = \bar{r}_a + \frac{1}{|U_i|}\sum_{u \in U_i}(r_{u,i} - \bar{r}_u)$ (falling back to $0.0$ item offset when $|U_i|=0$, or to the global training mean when user $a$ has no training ratings).
     \item \textbf{Item-based similarity \& prediction (Sarwar et al., Sec.~3.1--3.2):} Adjusted cosine centers each rating by the user's mean $\bar{r}_u$:
     \[
@@ -214,7 +221,9 @@ For clarity, we summarize the exact formulas used in our engines:
     \]
     where $\mathbf{c}_i$ denotes item $i$'s vector of user-mean-centered ratings $(r_{u,i} - \bar{r}_u)$ across all training users who rated $i$, and weighted-sum prediction over the top-$k$ positively similar items rated by $u$ computes $\hat{P}_{u,i} = \frac{\sum_{j \in N} s_{i,j} r_{u,j}}{\sum_{j \in N} s_{i,j}}$.
 \end{itemize}
+\endgroup
 
+\columnbreak
 \subsection{Internal Validation Split (No Test-Set Tuning)}
 Following Sarwar et al.\ (Sec.~4.2.1), we never tune hyperparameters on the test set. Instead, we ran an internal 80/20 validation split inside the seed-1 training set (Table~\ref{tab:val} shows 10 selected configurations from the 17 evaluated in \texttt{validation\_tuning.csv}). On validation data, User-$k$NN reaches its best MAE at $k=30$ ($0.7432$), and Item-$k$NN is best at $k=20$--$30$ ($0.7448$--$0.7458$); we retain $k=30$ as the Item-$k$NN default per the project protocol without peeking at test ratings.
 
