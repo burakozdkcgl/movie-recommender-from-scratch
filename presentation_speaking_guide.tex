@@ -1,0 +1,231 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[top=1.3cm,bottom=1.3cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{ragged2e}
+
+% --- CHARCOAL & TERRACOTTA EDITORIAL PALETTE ---
+\definecolor{darkcharcoal}{HTML}{18181B}
+\definecolor{slategray}{HTML}{3F3F46}
+\definecolor{midgray}{HTML}{71717A}
+\definecolor{lightgraybg}{HTML}{F4F4F5}
+\definecolor{accent}{HTML}{C2410C}
+\definecolor{accentsoft}{HTML}{FFF7ED}
+\definecolor{rulegray}{HTML}{D4D4D8}
+\definecolor{s1color}{HTML}{18181B}
+\definecolor{s2color}{HTML}{C2410C}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\input{student-info.tex}
+
+% Reusable macro for each slide page (1 A4 page per slide)
+% #1 = slide page number, #2 = slide short title, #3 = speaker badge color,
+% #4 = speaker name, #5 = timing, #6 = spoken script, #7 = quick cue
+\newcommand{\slidepage}[7]{%
+  % Top header strip
+  {\scriptsize\bfseries\color{midgray} PRESENTER GUIDE \quad\textbullet\quad SLIDE #1 OF 14}\hfill{\scriptsize\bfseries\color{accent} #2}\\[4pt]
+  % Actual slide preview in a clean bordered frame
+  \begin{center}
+    \begin{tcolorbox}[sharp corners,colback=white,colframe=darkcharcoal,boxrule=0.8pt,boxsep=0pt,left=0pt,right=0pt,top=0pt,bottom=0pt,width=0.92\textwidth]
+      \includegraphics[page=#1,width=\textwidth]{presentation.pdf}
+    \end{tcolorbox}
+  \end{center}
+  \vspace{6pt}
+  % Prominent speaker badge strip
+  \begin{tcolorbox}[sharp corners,colback=#3,colframe=accent,boxrule=0pt,leftrule=4pt,top=6pt,bottom=6pt,left=10pt,right=10pt]
+    \color{white}\textbf{SPEAKER: #4} \hfill \textbf{#5}
+  \end{tcolorbox}
+  \vspace{6pt}
+  % What to Say (Direct Spoken English)
+  \begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=rulegray,boxrule=0.6pt,top=9pt,bottom=9pt,left=11pt,right=11pt,before upper={\RaggedRight}]
+    {\scriptsize\bfseries\color{accent} WHAT TO SAY}\\[5pt]
+    {\normalsize\color{darkcharcoal} #6}
+  \end{tcolorbox}
+  \vspace{6pt}
+  % Quick Cue
+  \begin{tcolorbox}[sharp corners,colback=accentsoft,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+    {\scriptsize\bfseries\color{accent} CUE:} {\small\color{darkcharcoal} #7}
+  \end{tcolorbox}
+  \clearpage
+}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1
+% ==============================================================================
+\slidepage{1}{Title Slide}{s1color}{\StudentOneName{}}{~25 sec}{%
+``Hi everyone. Today \StudentTwoName{} and I are presenting our term project. We reproduced two classic recommender-system papers---Herlocker et al.\ and Sarwar et al.---from scratch in NumPy on MovieLens-100K, to test which claims hold up and which ones don't.''%
+}{Introduce \StudentTwoName{} and move to Slide 2.}
+
+% ==============================================================================
+% SLIDE 2
+% ==============================================================================
+\slidepage{2}{Two Ways to Guess a Rating}{s1color}{\StudentOneName{}}{~30 sec}{%
+``Both papers predict how many stars a user will give an unseen movie, from opposite angles. User-based $k$NN finds other users with similar taste and averages their ratings. Item-based $k$NN finds movies similar to the ones you already liked and uses your own scores. Both use MovieLens and measure average star error, so we can compare all nine experiments side by side.''%
+}{Point left for User-$k$NN, right for Item-$k$NN.}
+
+% ==============================================================================
+% SLIDE 3
+% ==============================================================================
+\slidepage{3}{The Data: MovieLens-100K}{s1color}{\StudentOneName{}}{~25 sec}{%
+``We used MovieLens-100K: around a thousand users, 1,700 movies, and 100,000 ratings from 1 to 5 stars. Almost 94\% of the table is empty, with zero duplicates or errors. The key cleaning rule is keeping unrated entries as \texttt{NaN}, never zero---because zero looks like a rating worse than 1 star and breaks similarity.''%
+}{Point to \textbf{93.70\%}, then the three charts.}
+
+% ==============================================================================
+% SLIDE 4
+% ==============================================================================
+\slidepage{4}{4 Rules for a Fair Test}{s1color}{\StudentOneName{}}{~25 sec}{%
+``We followed four rules for a fair test. First, we repeat every experiment on three random splits and average the results. Second, no peeking: all averages and similarities come only from training data. Third, we change one setting at a time. Fourth, when a model can't make a prediction, it returns \texttt{NaN} and lowers Coverage, which we always report.''%
+}{Walk through cards 1 to 4.}
+
+% ==============================================================================
+% SLIDE 5
+% ==============================================================================
+\slidepage{5}{User-kNN \& Simple Baselines}{s1color}{\StudentOneName{}}{~30 sec}{%
+``User-$k$NN has three steps: match similar users, keep the top 30 neighbors, and subtract each user's average rating. Before running $k$NN, we checked three simple baselines. Global Mean and Item Mean are much noisier, while Bias-from-Mean---just adding your personal average offset to the movie's average---improves error substantially with full coverage.''%
+}{Point to the 3 steps on the left, then the bar chart.}
+
+% ==============================================================================
+% SLIDE 6
+% ==============================================================================
+\slidepage{6}{Finding 1: Fixing Tiny Overlaps}{s1color}{\StudentOneName{}}{~30 sec}{%
+``Our first finding matches Paper 1. On the left, Pearson and Spearman basically tie, and both beat Raw Cosine. On the right, multiplying similarity by $n/50$ down-weights neighbors who only share a few movies with you---so two people who happened to agree on two films don't dominate. That cuts error noticeably, much more than switching formulas.''%
+}{Compare H1 on the left with the drop in H2 on the right.}
+
+% ==============================================================================
+% SLIDE 7
+% ==============================================================================
+\slidepage{7}{Picking Neighbors: Top-30 vs.\ Cutoff}{s1color}{\StudentOneName{}}{~25 sec}{%
+``For picking neighbors, taking the top 30 users gives the lowest error while keeping almost full coverage. On the right, if you use a strict similarity cutoff instead, most pairs don't qualify: coverage collapses to about a third, and error actually gets worse. So top-$k$ clearly wins.''%
+}{Contrast the flat coverage line on the left with the drop on the right.}
+
+% ==============================================================================
+% SLIDE 8
+% ==============================================================================
+\slidepage{8}{Why Subtracting Averages Matters}{s1color}{\StudentOneName{}}{~30 sec}{%
+``Last for User-$k$NN: subtracting user averages is essential. If you average raw ratings directly, negative similarity weights blow up predictions and error jumps above 1 star. Subtracting each user's mean accounts for generous versus harsh raters and drops error dramatically. Z-score normalization only improves things slightly from there. I'll hand it over to \StudentTwoName{} for Item-$k$NN.''%
+}{Point to the big drop on the chart, then hand off to \StudentTwoName{}.}
+
+% ==============================================================================
+% SLIDE 9
+% ==============================================================================
+\slidepage{9}{Item-kNN: Adjusted Cosine \& k}{s2color}{\StudentTwoName{}}{~30 sec}{%
+``Thanks, \StudentOneName{}. Now for Item-$k$NN. On the left, Adjusted Cosine clearly wins---virtually tied with User-$k$NN---because it subtracts each user's mean before comparing two movies. We also used full-vector norms so movies with only two shared raters aren't inflated. On the right, picking 20 to 30 similar movies works best, and adding too many makes error drift slightly up.''%
+}{Point to Adjusted Cosine on the left, then the dip around 20--30 on the right.}
+
+% ==============================================================================
+% SLIDE 10
+% ==============================================================================
+\slidepage{10}{Finding 2: Sarwar's Main Claim Flips}{s2color}{\StudentTwoName{}}{~35 sec}{%
+``Here is the main claim that did not reproduce. Sarwar reported that Item-$k$NN beats User-$k$NN at every data density. On the left plot, when we use half the data or less, our $n/50$ User-$k$NN in red actually beats Item-$k$NN in blue. When we turn off $n/50$ in the teal line, Item-$k$NN wins everywhere, just like the paper. Also, when data is very sparse, simple Bias-from-Mean in yellow beats both $k$NN models.''%
+}{Trace the red ($n/50$), blue (Item), teal (No $n/50$), and yellow (Bias-from-Mean) lines.}
+
+% ==============================================================================
+% SLIDE 11
+% ==============================================================================
+\slidepage{11}{Finding 3: The Cost of Small Models}{s2color}{\StudentTwoName{}}{~30 sec}{%
+``Third finding: shrinking the item model has a hidden coverage cost. Keeping only the top 25 similar movies per film only raises error slightly, but coverage drops from almost 100\% down to around 87\%. This isn't just new movies with zero ratings---those were only a tiny fraction of the missed cases. Even active users simply hadn't watched a film's top-25 matches.''%
+}{Point to the coverage drop card and the dashed red curve.}
+
+% ==============================================================================
+% SLIDE 12
+% ==============================================================================
+\slidepage{12}{Big Picture: All 9 Experiments}{s2color}{\StudentTwoName{}}{~25 sec}{%
+``Here is the summary across all nine experiments. All five of Herlocker's user-based claims hold cleanly. On Sarwar's side, Adjusted Cosine holds, neighborhood size and model size hold partially with caveats, and the density claim flips when User-$k$NN includes $n/50$ weighting.''%
+}{Scan down the \textbf{Holds?} column on the right.}
+
+% ==============================================================================
+% SLIDE 13
+% ==============================================================================
+\slidepage{13}{Reality Check: Top-10 Quirks \& Limits}{s2color}{\StudentTwoName{}}{~25 sec}{%
+``Two quick notes before we wrap up. First, low average error doesn't guarantee good Top-10 lists: without a minimum-rating filter, Item-$k$NN's \#1 pick is an obscure film with one 5-star rating, and User-$k$NN's top picks are all tied at 5 stars. Second, random split noise means tiny gaps are basically ties, Paper 1 used a slightly larger internal dataset, and we focused on the 9 core error tests.''%
+}{Point to the Top-10 box on the left, then the three bullets on the right.}
+
+% ==============================================================================
+% SLIDE 14
+% ==============================================================================
+\slidepage{14}{3 Simple Takeaways}{s2color}{\StudentTwoName{}}{~25 sec}{%
+``To summarize: first, the classic User-$k$NN rules---$n/50$ weighting, top-30 neighbors, and mean-centering---all hold up. Second, Item-$k$NN only wins everywhere if User-$k$NN omits $n/50$. And third, always check coverage alongside error---compact models hide a big coverage drop, and Bias-from-Mean wins when data is sparse. Thanks, we're ready for questions.''%
+}{Cover the three takeaways and open Q\&A.}
+
+% ==============================================================================
+% Q&A CHEAT SHEET — PAGE 1 (QUESTIONS 1-4: BIG PICTURE & DATA)
+% ==============================================================================
+{\scriptsize\bfseries\color{midgray} PRESENTER GUIDE \quad\textbullet\quad Q\&A CHEAT SHEET (1/2)}\hfill{\scriptsize\bfseries\color{accent} BIG PICTURE, DATA \& REAL-WORLD USE}\\[6pt]
+
+\begin{tcolorbox}[sharp corners,colback=darkcharcoal,colframe=accent,boxrule=0pt,leftrule=4pt,top=7pt,bottom=7pt,left=12pt,right=12pt,before upper={\RaggedRight}]
+  {\large\bfseries\color{white} Q\&A Cheat Sheet (Part 1): General \& Practical Questions}\\[2pt]
+  {\footnotesize\color{lightgraybg} Short, spoken answers without reading out decimals.}
+\end{tcolorbox}
+\vspace{8pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=11pt,right=11pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q1: Why did you build everything from scratch in NumPy instead of using a library?}\\[4pt]
+  {\small\color{darkcharcoal} ``Libraries hide details behind defaults. Writing it in NumPy let us control every choice---like $n/50$ weighting, norm modes, and returning \texttt{NaN} instead of fallback guesses---so we could test both papers cleanly.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=11pt,right=11pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q2: Why not fill missing ratings with 0 or the user's average before running $k$NN?}\\[4pt]
+  {\small\color{darkcharcoal} ``On a 1--5 scale, filling blanks with 0 treats unwatched movies as worse than 1 star. Filling with the user's average creates fake agreement between users who just have many blanks in common. Leaving blanks as \texttt{NaN} avoids both.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=11pt,right=11pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q3: In a real system, would you use User-$k$NN or Item-$k$NN?}\\[4pt]
+  {\small\color{darkcharcoal} ``In production, Item-$k$NN is easier to scale because item similarities change slowly and can be pre-computed offline. In accuracy they are basically tied, though User-$k$NN with $n/50$ did better on sparser splits.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=11pt,right=11pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q4: If error is low, why did Item-$k$NN's Top-10 list pick an obscure 1-rating movie?}\\[4pt]
+  {\small\color{darkcharcoal} ``MAE only measures error on movies users actually rated. When ranking all unseen movies, a film with a single 5-star rating from one similar movie gets predicted at 5 stars. That's why real systems require a minimum rating count.''}
+\end{tcolorbox}
+
+\clearpage
+
+% ==============================================================================
+% Q&A CHEAT SHEET — PAGE 2 (QUESTIONS 5-8: TECHNICAL & LIMITATIONS)
+% ==============================================================================
+{\scriptsize\bfseries\color{midgray} PRESENTER GUIDE \quad\textbullet\quad Q\&A CHEAT SHEET (2/2)}\hfill{\scriptsize\bfseries\color{accent} EXPERIMENTS, MATH \& LIMITATIONS}\\[6pt]
+
+\begin{tcolorbox}[sharp corners,colback=darkcharcoal,colframe=accent,boxrule=0pt,leftrule=4pt,top=7pt,bottom=7pt,left=12pt,right=12pt,before upper={\RaggedRight}]
+  {\large\bfseries\color{white} Q\&A Cheat Sheet (Part 2): Technical Questions}\\[2pt]
+  {\footnotesize\color{lightgraybg} Short, clear answers for questions about the math and results.}
+\end{tcolorbox}
+\vspace{8pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=11pt,right=11pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q5: Why did Sarwar's density claim flip, and why did Bias-from-Mean win at 20\% data?}\\[4pt]
+  {\small\color{darkcharcoal} ``Our User-$k$NN used $n/50$ weighting, which protects against noisy small overlaps when data is sparse; without $n/50$, Item-$k$NN wins everywhere. At 20\% data, neighbor overlaps are too small and noisy, while Bias-from-Mean uses all training ratings to estimate user and movie averages with 100\% coverage.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=11pt,right=11pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q6: Why did shrinking the model ($l=25$) drop coverage even for active users?}\\[4pt]
+  {\small\color{darkcharcoal} ``With $l=25$, a user must have rated at least one of a movie's top-25 neighbors to get a prediction. Almost none of the missed cases were brand-new movies with zero ratings---most were active users who simply hadn't rated those 25 films.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=11pt,right=11pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q7: Why did you use full-vector norms instead of co-rated norms in Adjusted Cosine?}\\[4pt]
+  {\small\color{darkcharcoal} ``If you only divide by users who rated both movies, two films with only 2 shared raters can easily look 100\% identical. Dividing by each movie's full rating vector naturally penalizes tiny overlaps and improves accuracy noticeably.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=11pt,right=11pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q8: What would you add next if you had more time?}\\[4pt]
+  {\small\color{darkcharcoal} ``Three things: a minimum-rating filter for Top-10 lists, runtime benchmarks between User-$k$NN and Item-$k$NN, and a comparison against matrix factorization (like SVD) to see how much modern methods improve over $k$NN.''}
+\end{tcolorbox}
+
+\end{document}
