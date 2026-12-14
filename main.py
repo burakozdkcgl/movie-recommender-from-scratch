@@ -4,7 +4,7 @@ Master Entry Point (`main.py`) for the Collaborative Filtering Term Project.
 Executes the 4 modular stages in order:
 1. Run all 9 experiments (H1-H5, S1-S4) across 3 seeds -> `results/*.csv`
 2. Generate all EDA & experiment figures from `results/` -> `figures/*.png`
-3. Compile LaTeX report and Beamer presentation -> `report.pdf`, `slides.pdf`
+3. Compile LaTeX report -> `report.pdf`
 4. Build and execute `notebook.ipynb` with all outputs saved.
 """
 
@@ -39,7 +39,7 @@ def main() -> None:
     generate_all_project_figures()
 
     print("\n" + "=" * 70)
-    print("STEP 3/4: Compiling LaTeX report and presentation...")
+    print("STEP 3/4: Compiling LaTeX report...")
     print("=" * 70)
     if shutil.which("pdflatex") is not None:
         compile_all_project_documents()

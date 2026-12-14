@@ -7,7 +7,7 @@ Author(s):
 
 Member Contributions (Who Did What):
 - [Student 1 Name]: [e.g., Data pipeline, User-based kNN, H1-H5 experiments & report]
-- [Student 2 Name]: [e.g., Item-based kNN, S1-S4 experiments, figures & slides]
+- [Student 2 Name]: [e.g., Item-based kNN, S1-S4 experiments & figures]
 
 1. How to Run the Notebook (Recommended / Colab & Local Jupyter)
 ----------------------------------------------------------------
@@ -39,10 +39,9 @@ Modular Python files in the project root:
 - `evaluation.py`          : MAE, RMSE, Coverage & multi-seed harness
 - `generate_figures.py`    : Publication-quality plots from `results/`
 
-3. Report and Presentation (LaTeX)
-----------------------------------
-- `student-info.tex`   -> shared student metadata included by report & slides
+3. Report (LaTeX)
+-----------------
+- `student-info.tex`   -> student metadata included by report
 - `report.tex`         -> compiles to `report.pdf`
-- `slides.tex`         -> compiles to `slides.pdf`
 
 Note: `.pdf` files, `figures/`, `results/`, `notebook.ipynb`, and downloaded `data/` are excluded from Git via `.gitignore`.

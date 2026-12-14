@@ -1,8 +1,8 @@
 """
-Compile LaTeX Report and Presentation to PDF using `pdflatex`.
+Compile LaTeX Report to PDF using `pdflatex`.
 
-Runs two passes per `.tex` file so cross-references, page counts, and
-Beamer navigation state settle cleanly.
+Runs two passes per `.tex` file so cross-references and page counts
+settle cleanly.
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ from typing import Iterable
 
 DEFAULT_TEX_TARGETS = (
     Path("report.tex"),
-    Path("slides.tex"),
 )
 
 LATEX_AUX_EXTENSIONS = (
@@ -112,7 +111,7 @@ def compile_all_project_documents(
     targets: Iterable[str | Path] = DEFAULT_TEX_TARGETS,
     clean: bool = True,
 ) -> None:
-    """Compile all project LaTeX documents (report and presentation)."""
+    """Compile all project LaTeX documents (report)."""
     for target in targets:
         compile_latex_document(target, clean=clean)
 
