@@ -58,7 +58,7 @@
   \leavevmode%
   \hbox{%
     \begin{beamercolorbox}[wd=0.75\paperwidth,ht=2.2ex,dp=1.0ex,leftskip=0.80cm]{author in head/foot}%
-      \scriptsize\color{midgray}DAP Term Project \quad\textbullet\quad MovieLens-100K CF Reproduction
+      \scriptsize\color{midgray}DAP Term Project \quad\textbullet\quad MovieLens-100K CF Benchmark
     \end{beamercolorbox}%
     \begin{beamercolorbox}[wd=0.25\paperwidth,ht=2.2ex,dp=1.0ex,right,rightskip=0.80cm]{date in head/foot}%
       \scriptsize\bfseries\color{slategray}\insertframenumber\,/\,\inserttotalframenumber
@@ -119,10 +119,10 @@
   \vspace*{0.75cm}
   {\color{accent}\rule{2.4cm}{2.5pt}}\\[0.45cm]
   {\footnotesize\bfseries\color{lightgraybg} DATA ACQUISITION AND PROCESSING \quad\textbullet\quad TERM PROJECT}\\[0.55cm]
-  {\Huge\bfseries\color{white} Reproducing Two Classic\\[4pt] Movie Recommender Papers}\\[0.35cm]
+  {\Huge\bfseries\color{white} Revisiting Two Classic\\[4pt] Movie Recommender Papers}\\[0.35cm]
   {\large\color{accent} Herlocker et al.\ (1999) \;\textcolor{midgray}{\&}\; Sarwar et al.\ (2001) on MovieLens-100K}\\[0.80cm]
   \begin{tcolorbox}[sharp corners,colback=slategray,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=10pt,right=10pt,width=0.92\textwidth,before upper={\RaggedRight}]
-    \color{white}\small Built from scratch in pure NumPy---to see which classic claims still hold, and which ones flip.
+    \color{white}\small Written from scratch in NumPy and pandas to check which classic results stay true on public data, and why some change.
   \end{tcolorbox}
   \vfill
   {\small\color{lightgraybg}\textbf{\StudentOneName{}} (\texttt{\StudentOneNumber}) \quad\textcolor{accent}{\textbullet}\quad \textbf{\StudentTwoName{}} (\texttt{\StudentTwoNumber})}\\[3pt]
@@ -132,35 +132,35 @@
 }
 
 % ==============================================================================
-% SLIDE 2: PROBLEM & TWO PAPERS
+% SLIDE 2: THE PROBLEM & TWO PAPERS
 % ==============================================================================
-\begin{frame}{Two Ways to Guess Your Next Movie Rating}
+\begin{frame}{Goal: Predicting Your Rating for a New Movie}
   \vspace{0.05cm}
   \begin{center}
   \begin{tikzpicture}[>=Stealth]
     % Left box: User-kNN
-    \node[draw=darkcharcoal,fill=lightgraybg,line width=1pt,minimum width=5.95cm,text width=5.45cm,minimum height=3.45cm,anchor=center,align=left,inner sep=9pt] (u) at (-3.75,0) {
+    \node[draw=darkcharcoal,fill=lightgraybg,line width=1pt,minimum width=5.95cm,text width=5.45cm,minimum height=2.85cm,anchor=center,align=left,inner sep=7pt] (u) at (-3.75,0) {
       {\scriptsize\bfseries\color{accent} PAPER 1 \textbullet\ HERLOCKER ET AL.\ (1999)}\\[5pt]
       {\large\bfseries\color{darkcharcoal} User-Based $k$NN}\\[6pt]
       {\small\color{slategray} ``Find people with tastes like yours.''}\\[8pt]
-      {\scriptsize\color{midgray} \textbullet\ Match you with similar users}\\
-      {\scriptsize\color{midgray} \textbullet\ Average their scores for movies you haven't seen}
+      {\scriptsize\color{midgray} \textbullet\ Compare your ratings with other users}\\
+      {\scriptsize\color{midgray} \textbullet\ Use their ratings for movies you have not seen}
     };
     % Right box: Item-kNN
-    \node[draw=accent,fill=accentsoft,line width=1pt,minimum width=5.95cm,text width=5.45cm,minimum height=3.45cm,anchor=center,align=left,inner sep=9pt] (i) at (3.75,0) {
+    \node[draw=accent,fill=accentsoft,line width=1pt,minimum width=5.95cm,text width=5.45cm,minimum height=2.85cm,anchor=center,align=left,inner sep=7pt] (i) at (3.75,0) {
       {\scriptsize\bfseries\color{accent} PAPER 2 \textbullet\ SARWAR ET AL.\ (2001)}\\[5pt]
       {\large\bfseries\color{darkcharcoal} Item-Based $k$NN}\\[6pt]
-      {\small\color{slategray} ``Find movies like ones you liked.''}\\[8pt]
+      {\small\color{slategray} ``Find movies like ones you rated.''}\\[8pt]
       {\scriptsize\color{midgray} \textbullet\ Compare movie-to-movie similarity}\\
-      {\scriptsize\color{midgray} \textbullet\ Claimed to beat User-$k$NN at every data size}
+      {\scriptsize\color{midgray} \textbullet\ Claimed to beat User-$k$NN at every training share}
     };
     % VS badge in middle gap
     \node[fill=darkcharcoal,text=white,font=\small\bfseries,inner sep=6pt] at (0,0) {VS};
   \end{tikzpicture}
   \end{center}
-  \vspace{0.10cm}
-  \begin{metriccard}
-    \small\textbf{Fair Head-to-Head:} Both papers use MovieLens and \textbf{MAE} (average star error)---so we can test all 9 experiments side by side.
+  \vspace{0.02cm}
+  \begin{metriccard}[top=4pt,bottom=4pt]
+    \footnotesize\textbf{Why Compare Them Together?} Both papers use MovieLens and the same star-error score (\textbf{MAE}), so we can test all 9 experiments side by side.
   \end{metriccard}
 \end{frame}
 
@@ -169,232 +169,188 @@
 % ==============================================================================
 \begin{frame}{The Data: MovieLens-100K}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.25\textwidth}
+    \begin{column}{0.27\textwidth}
       \begin{metriccard}
         {\huge\bfseries\color{accent} 93.70\%}\\[2pt]
         {\small\bfseries\color{darkcharcoal} Empty Table}
       \end{metriccard}
-      \vspace{0.18cm}
+      \vspace{0.16cm}
       \begin{itemize}\small
         \item \textbf{943} users, \textbf{1,682} movies
         \item \textbf{100,000} ratings (1--5 stars)
-        \item \textbf{0} duplicates or errors
+        \item \textbf{0} duplicates or wrong values
       \end{itemize}
     \end{column}
-    \begin{column}{0.73\textwidth}
+    \begin{column}{0.71\textwidth}
       \includegraphics[width=\textwidth]{figures/fig0_eda.png}
-      \vspace{0.12cm}
+      \vspace{0.10cm}
       \begin{darkcard}
-        \small\textbf{Golden Rule:} Leave unrated movies blank (\texttt{NaN}), never \texttt{0}. Putting \texttt{0} looks like ``hated it worse than 1 star'' and ruins similarity.
+        \small\textbf{Main Cleaning Rule:} Keep missing ratings as \texttt{NaN} (empty), never \texttt{0}. Putting \texttt{0} makes an unseen movie look worse than 1 star and breaks averages and similarity.
       \end{darkcard}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 4: FAIR EXPERIMENTAL PROTOCOL
+% SLIDE 4: HOW DO WE MEASURE SUCCESS? (METRICS)
 % ==============================================================================
-\begin{frame}{4 Rules for a Fair Test}
-  \vspace{0.12cm}
+\begin{frame}{How We Measure Results: MAE and Coverage}
+  \vspace{0.06cm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{metriccard}[height=2.55cm,valign=top]
-        {\large\bfseries\color{darkcharcoal} 1. Test 3 Times (80/20 Split)}\\[4pt]
-        {\small Run every test on 3 random splits and average the scores so we don't get fooled by luck.}
-      \end{metriccard}
-      \vspace{0.18cm}
-      \begin{metriccard}[height=2.55cm,valign=top]
-        {\large\bfseries\color{darkcharcoal} 2. No Peeking at Test Data}\\[4pt]
-        {\small Averages and similarities come \textbf{only} from training ratings; settings tuned on a separate slice.}
+      \begin{metriccard}[height=5.25cm,valign=top]
+        {\large\bfseries\color{accent} 1. MAE (Average Star Error)}\\[6pt]
+        {\small Mean Absolute Error shows, on average, how many stars our guess is away from the real rating.}\\[8pt]
+        {\footnotesize\color{slategray} \textbf{Example:} If the real rating is \textbf{4.0} and we guess \textbf{3.3}, the error is \textbf{0.7} stars.}\\[8pt]
+        {\footnotesize\bfseries\color{darkcharcoal} Lower MAE = Better predictions.}
       \end{metriccard}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{metriccard}[height=2.55cm,valign=top]
-        {\large\bfseries\color{darkcharcoal} 3. Change One Knob at a Time}\\[4pt]
-        {\small Test one setting at a time while keeping everything else fixed.}
-      \end{metriccard}
-      \vspace{0.18cm}
-      \begin{darkcard}[height=2.55cm,valign=top]
-        {\large\bfseries\color{accent} 4. Always Check Coverage}\\[4pt]
-        {\small If the model can't guess, it says ``I don't know'' (\texttt{NaN})---we always track how often it answers.}
+      \begin{darkcard}[height=5.25cm,valign=top]
+        {\large\bfseries\color{accent} 2. Coverage (\% Answered)}\\[6pt]
+        {\small Coverage is the percent of test movies for which the model can give an answer.}\\[8pt]
+        {\footnotesize\color{lightgraybg} \textbf{Why it matters:} If no similar users or movies exist, the model returns \texttt{NaN} (``no answer''). We never count missing answers as zero error.}\\[8pt]
+        {\footnotesize\bfseries\color{white} Higher Coverage = More answers.}
       \end{darkcard}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 5: HOW USER-KNN WORKS & BASELINES
+% SLIDE 5: HOW BOTH MODELS WORK (USER-KNN & ITEM-KNN)
 % ==============================================================================
-\begin{frame}{How User-$k$NN Works \& Simple Baselines}
+\begin{frame}{How Both $k$NN Models Work (Defaults at $x=0.8$)}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.43\textwidth}
-      \begin{darkcard}[top=4pt,bottom=4pt]
-        {\scriptsize\bfseries\color{accent} 3 SIMPLE STEPS}\\[3pt]
-        {\footnotesize\textbf{1. Match:} Find similar-taste users}\\
-        {\footnotesize\textbf{2. Pick:} Keep top 30 neighbors}\\
-        {\footnotesize\textbf{3. Adjust:} Subtract user average}
+    \begin{column}{0.48\textwidth}
+      \begin{metriccard}[equal height group=models,valign=top,top=4pt,bottom=4pt]
+        {\small\bfseries\color{accent} USER-BASED $k$NN (1999)}\\[3pt]
+        {\scriptsize\color{darkcharcoal} \textbullet\ \textbf{Similarity:} Co-rated Pearson, scaled by $n/50$ for $<50$ overlaps.}\\[2pt]
+        {\scriptsize\color{darkcharcoal} \textbullet\ \textbf{Neighbors:} Top \textbf{30} users who rated the target movie.}\\[2pt]
+        {\scriptsize\color{darkcharcoal} \textbullet\ \textbf{Predict:} Subtract each neighbor's mean before mixing deviations.}\\[4pt]
+        {\footnotesize\bfseries\color{accent} Result: 0.7290 MAE \textbullet\ 99.82\% cov.}
+      \end{metriccard}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{darkcard}[equal height group=models,valign=top,top=4pt,bottom=4pt]
+        {\small\bfseries\color{accent} ITEM-BASED $k$NN (2001)}\\[3pt]
+        {\scriptsize\color{white} \textbullet\ \textbf{Similarity:} \textbf{Adjusted Cosine}---subtracts each user's mean first.}\\[2pt]
+        {\scriptsize\color{white} \textbullet\ \textbf{Neighbors:} Top \textbf{30} similar movies \textit{you} already rated.}\\[2pt]
+        {\scriptsize\color{white} \textbullet\ \textbf{Predict:} Weighted average of your own scores on those 30 movies.}\\[4pt]
+        {\footnotesize\bfseries\color{accent} Result: 0.7302 MAE \textbullet\ 99.82\% cov.}
       \end{darkcard}
-      \vspace{0.08cm}
+    \end{column}
+  \end{columns}
+  \vspace{0.05cm}
+  \begin{metriccard}[top=4pt,bottom=4pt]
+    \footnotesize\textbf{Sanity Check vs.\ Baselines (H5):} Both $k$NNs beat Global Mean (\textbf{0.9494}), Item Mean (\textbf{0.8178}), and Bias-from-Mean (\textbf{0.7576}).
+  \end{metriccard}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7: BIG PICTURE — ALL 9 EXPERIMENTS TOGETHER
+% ==============================================================================
+\begin{frame}{Big Picture: All 9 Experiments Together}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.40}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lllc@{}}
+    \toprule
+    \rowcolor{darkcharcoal}
+    \thdr{ID} & \thdr{Original Paper Claim} & \thdr{What We Found (3-Seed Average at $x=0.8$)} & \thdr{Holds?} \\
+    \midrule
+    \textbf{H1} & Pearson and Spearman tie, beat Cosine & Pearson (0.7290) $\approx$ Spearman (0.7331) $>$ Cosine (0.7397) & \pill{yesgreen}{Yes} \\
+    \rowcolor{lightgraybg}
+    \textbf{H2} & $n/50$ overlap weighting helps a lot & Cuts MAE by 0.0184 (Pearson) and 0.0210 (Spearman) & \pill{yesgreen}{Yes} \\
+    \textbf{H3} & Top-$k$ beats strict similarity limits & Top-30: 0.7290 (99.82\% cov.) vs.\ $|w|>0.5$: 0.7802 (34.14\% cov.) & \pill{yesgreen}{Yes} \\
+    \rowcolor{lightgraybg}
+    \textbf{H4} & Subtracting user averages is essential & Mean-center (0.7290) $\ll$ raw (1.0500); z-score is 0.7251 & \pill{yesgreen}{Yes} \\
+    \textbf{H5} & Bias-from-mean beats movie average & Bias (0.7576) $>$ movie mean (0.8178) $>$ global (0.9494) & \pill{yesgreen}{Yes} \\
+    \midrule
+    \rowcolor{lightgraybg}
+    \textbf{S1} & Adjusted Cosine is clearly best for movies & Adj.\ Cosine (0.7302) $>$ Cosine (0.7701) $>$ Pearson (0.8389) & \pill{yesgreen}{Yes} \\
+    \textbf{S2} & Improves up to $k\approx 30$, then stays flat & Best at $k=20$ (0.7286), goes up slightly to 0.7390 at $k=200$ & \pill{partialamber}{Partial} \\
+    \rowcolor{lightgraybg}
+    \textbf{S3} & Item-$k$NN beats User-$k$NN at all splits & User ($n/50$) wins at $x \le 0.5$; No-$n/50$ flips back to Item & \pill{nored}{No} \\
+    \textbf{S4} & Small model ($l=25$) is almost as good & MAE rises ($+$0.0271) and coverage drops to 86.65\% & \pill{partialamber}{Partial} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8: H2 — FINDING 1 (SIGNIFICANCE WEIGHTING N/50)
+% ==============================================================================
+\begin{frame}{Finding 1: Fixing Small Overlaps ($n/50$) Wins (H2)}
+  \framesubtitle{\badge{yesgreen}{MATCHES PAPER \textbullet\ H2}}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
       \begin{metriccard}[top=4pt,bottom=4pt]
-        {\Large\bfseries\color{accent} 0.7576 MAE}\\[2pt]
-        {\footnotesize\textbf{Bias-from-Mean} (100\% coverage)}\\
-        {\scriptsize Movie avg + user offset beats Global (0.9494).}
+        {\Large\bfseries\color{accent} $-0.0184$ / $-0.0210$}\\[2pt]
+        {\footnotesize\textbf{MAE Drop} on Pearson and Spearman}
       \end{metriccard}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \centering
-      \includegraphics[width=\textwidth]{figures/fig_H5_baselines.png}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ==============================================================================
-% SLIDE 6: FINDING 1 (REPRODUCED) — SIMILARITY VS N/50
-% ==============================================================================
-\begin{frame}{Finding 1: Fixing Tiny Overlaps ($n/50$) Wins}
-  \framesubtitle{\badge{yesgreen}{REPRODUCED \textbullet\ H1 \& H2}}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=0.95\textwidth]{figures/fig_H1_user_similarity.png}
       \vspace{0.06cm}
-      \begin{metriccard}[height=1.45cm,valign=center]
-        \footnotesize\textbf{H1 (Formula):} Pearson (\textbf{0.7290}) and Spearman (\textbf{0.7331}) basically tie; both beat Raw Cosine (\textbf{0.7397}).
-      \end{metriccard}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=0.95\textwidth]{figures/fig_H2_significance_weighting.png}
-      \vspace{0.06cm}
-      \begin{metriccard}[height=1.45cm,valign=center]
-        \footnotesize\textbf{H2 ($n/50$):} Down-weighting people who only share a few movies with you cuts error by \textbf{0.0184--0.0210}.
-      \end{metriccard}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ==============================================================================
-% SLIDE 7: NEIGHBOR SELECTION: BEST-N VS THRESHOLDING
-% ==============================================================================
-\begin{frame}{Picking Neighbors: Top-30 Wins, Thresholds Crash}
-  \framesubtitle{\badge{yesgreen}{REPRODUCED \textbullet\ H3}}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=0.95\textwidth]{figures/fig_H3a_best_n.png}
-      \vspace{0.06cm}
-      \begin{metriccard}[height=1.45cm,valign=center]
-        \footnotesize\textbf{Top-30 Users:} Best accuracy (\textbf{0.7290} MAE) while still answering \textbf{99.82\%} of the time.
-      \end{metriccard}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=0.95\textwidth]{figures/fig_H3b_threshold.png}
-      \vspace{0.06cm}
-      \begin{metriccard}[height=1.45cm,valign=center]
-        \footnotesize\textbf{Strict Cutoff ($|w|>0.5$):} Coverage crashes to \textbf{34.14\%} (can't answer 2/3 of the time) and error gets worse.
-      \end{metriccard}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ==============================================================================
-% SLIDE 8: WHY NORMALIZATION MATTERS (H4)
-% ==============================================================================
-\begin{frame}{Why Subtracting User Averages Matters}
-  \framesubtitle{\badge{yesgreen}{REPRODUCED \textbullet\ H4}}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.42\textwidth}
-      \begin{metriccard}
-        {\LARGE\bfseries\color{accent} 1.0500 $\to$ 0.7290}\\[2pt]
-        {\footnotesize\textbf{Huge Error Drop} from adjusting for rater habits}
-      \end{metriccard}
-      \vspace{0.16cm}
-      \begin{itemize}\footnotesize
-        \item \textbf{Raw Scores (1.0500):} Blows up when weights are negative; ignores tough vs.\ easy raters
-        \item \textbf{Subtract Average (0.7290):} Fixes rating habits right away
-        \item \textbf{Z-Score (0.7251):} Barely any extra gain (\textbf{0.0039})
+      \begin{itemize}\scriptsize
+        \item \textbf{The Problem:} Two users who rated only 2 movies in common can look 100\% similar by luck.
+        \item \textbf{The Fix ($n/50$):} When two users share $n < 50$ movies, multiply their weight by $n/50$.
+        \item \textbf{Result:} Twice as helpful as changing similarity formulas (Raw Cosine already reduces small overlaps using full-vector length).
       \end{itemize}
     \end{column}
-    \begin{column}{0.55\textwidth}
+    \begin{column}{0.53\textwidth}
       \centering
-      \includegraphics[width=\textwidth]{figures/fig_H4_normalization.png}
+      \includegraphics[width=\textwidth]{figures/fig_H2_significance_weighting.png}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 9: HOW ITEM-KNN WORKS (S1-S2)
+% SLIDE 9: S3 — FINDING 2 (DID NOT REPRODUCE)
 % ==============================================================================
-\begin{frame}{Item-$k$NN: Adjusted Cosine \& Best $k$}
-  \framesubtitle{\badge{partialamber}{S1 YES \textbullet\ S2 PARTIAL}}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=0.95\textwidth]{figures/fig_S1_item_similarity.png}
-      \vspace{0.06cm}
-      \begin{metriccard}[height=1.45cm,valign=center]
-        \footnotesize\textbf{S1:} Adjusted Cosine (\textbf{0.7302}) wins because it subtracts each user's average before comparing two movies.
-      \end{metriccard}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=0.95\textwidth]{figures/fig_S2_item_neighbourhood.png}
-      \vspace{0.06cm}
-      \begin{metriccard}[height=1.45cm,valign=center]
-        \footnotesize\textbf{S2:} Sweet spot is \textbf{20--30 movies} (\textbf{0.7286--0.7302}); adding too many (200) hurts slightly (\textbf{0.7390}).
-      \end{metriccard}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ==============================================================================
-% SLIDE 10: FINDING 2 (DID NOT REPRODUCE) — DENSITY SWEEP (S3)
-% ==============================================================================
-\begin{frame}{Finding 2: Sarwar's Main Claim Flips}
-  \framesubtitle{\badge{nored}{DID NOT REPRODUCE \textbullet\ S3}}
+\begin{frame}{Finding 2: Sarwar's Main Claim Changes (S3)}
+  \framesubtitle{\badge{nored}{DOES NOT MATCH PAPER \textbullet\ S3}}
   \begin{center}
     \includegraphics[width=0.65\textwidth]{figures/fig_S3_density_sweep.png}
   \end{center}
-  \vspace{-0.18cm}
+  \vspace{-0.16cm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.32\textwidth}
       \begin{metriccard}[height=1.55cm,valign=center]
-        \scriptsize\textbf{Claim Failed:} When we use half the data or less, User-$k$NN ($n/50$) actually beats Item-$k$NN!
+        \scriptsize\textbf{Claim Failed:} When we use $\le 50\%$ of data for training, User-$k$NN ($n/50$) beats Item-$k$NN!
       \end{metriccard}
     \end{column}
     \begin{column}{0.33\textwidth}
       \begin{darkcard}[height=1.55cm,valign=center]
-        \scriptsize\textbf{Why It Flipped:} Item-$k$NN only wins everywhere if we turn \textit{off} $n/50$ protection (teal line).
+        \scriptsize\textbf{Why It Changed:} Item-$k$NN only wins at every split if we turn \textit{off} $n/50$ protection (teal line).
       \end{darkcard}
     \end{column}
     \begin{column}{0.32\textwidth}
       \begin{metriccard}[height=1.55cm,valign=center]
-        \scriptsize\textbf{Big Surprise:} At 20\%--30\% data, simple Bias-from-Mean beats \textit{both} $k$NNs!
+        \scriptsize\textbf{Big Surprise:} At 20\%--30\% training data, simple Bias-from-Mean beats \textit{both} $k$NNs!
       \end{metriccard}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 11: FINDING 3 (HIDDEN COST) — MODEL SIZE L (S4)
+% SLIDE 10: S4 — FINDING 3 (MODEL SIZE & COVERAGE COST)
 % ==============================================================================
-\begin{frame}{Finding 3: The Hidden Cost of Small Models}
-  \framesubtitle{\badge{partialamber}{PARTIAL \textbullet\ S4}}
+\begin{frame}{Finding 3: Cost of Small Models (S4)}
+  \framesubtitle{\badge{partialamber}{PARTIALLY MATCHES PAPER \textbullet\ S4}}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.42\textwidth}
-      \begin{metriccard}
+    \begin{column}{0.43\textwidth}
+      \begin{metriccard}[top=4pt,bottom=4pt]
         {\Large\bfseries\color{accent} 99.82\% $\to$ 86.65\%}\\[2pt]
-        {\footnotesize\textbf{Coverage Drop} when saving only top 25 matches per movie}
+        {\footnotesize\textbf{Coverage Drop} when saving top \mbox{$l=25$} matches}
       \end{metriccard}
-      \vspace{0.12cm}
-      \begin{itemize}\footnotesize
-        \item \textbf{The Trade-off:} Saving memory drops \textbf{13.35\%} of predictions
-        \item \textbf{Not just new movies:} Only 40 of 2,653 missed cases had zero ratings
-        \item \textbf{Real reason:} Even active users simply hadn't watched a film's top-25 matches
+      \vspace{0.06cm}
+      \begin{itemize}\scriptsize
+        \item \textbf{Memory vs.\ Answers:} Keeping only $l=25$ matches saves memory, but leaves \textbf{13.35\%} of test movies unanswered (MAE rises $+0.0271$).
+        \item \textbf{Not just new movies:} Only \textbf{40 of 2,653} missed pairs had zero training ratings.
+        \item \textbf{Real reason:} Active users often had not rated any of a movie's top-25 matches.
       \end{itemize}
     \end{column}
-    \begin{column}{0.55\textwidth}
+    \begin{column}{0.54\textwidth}
       \centering
       \includegraphics[width=\textwidth]{figures/fig_S4_model_size.png}
     \end{column}
@@ -402,60 +358,26 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 12: BIG PICTURE — PAPER VS OURS
+% SLIDE 11: REALITY CHECK — TOP-10 & LIMITATIONS
 % ==============================================================================
-\begin{frame}{Big Picture: All 9 Experiments at a Glance}
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{5pt}
-  \renewcommand{\arraystretch}{1.42}
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}lllc@{}}
-    \toprule
-    \rowcolor{darkcharcoal}
-    \thdr{ID} & \thdr{Original Paper Claim} & \thdr{What We Found (3-Seed Average)} & \thdr{Holds?} \\
-    \midrule
-    \textbf{H1} & Pearson and Spearman tie, beat Cosine & Pearson (0.729) $\approx$ Spearman (0.733) $>$ Cosine (0.740) & \pill{yesgreen}{Yes} \\
-    \rowcolor{lightgraybg}
-    \textbf{H2} & Fixing tiny overlaps ($n/50$) helps a lot & Cuts error by 0.0184 (Pearson) and 0.0210 (Spearman) & \pill{yesgreen}{Yes} \\
-    \textbf{H3} & Top-$k$ beats strict similarity cutoffs & Top-30: 0.729 (99.8\% cov.) vs.\ Cutoff: 0.780 (34.1\% cov.) & \pill{yesgreen}{Yes} \\
-    \rowcolor{lightgraybg}
-    \textbf{H4} & Subtracting user averages is essential & Mean-center (0.729) beats raw (1.050); z-score is 0.725 & \pill{yesgreen}{Yes} \\
-    \textbf{H5} & User+movie bias beats movie average & Bias (0.758) $>$ movie avg (0.818) $>$ global avg (0.949) & \pill{yesgreen}{Yes} \\
-    \midrule
-    \rowcolor{lightgraybg}
-    \textbf{S1} & Adjusted Cosine is clearly best for items & Adj.\ Cosine (0.730) $>$ Cosine (0.770) $>$ Pearson (0.839) & \pill{yesgreen}{Yes} \\
-    \textbf{S2} & Improves up to $k\approx 30$, then stays flat & Best at $k=20$ (0.729), drifts slightly up to 0.739 at $k=200$ & \pill{partialamber}{Partial} \\
-    \rowcolor{lightgraybg}
-    \textbf{S3} & Item-$k$NN beats User-$k$NN at all densities & User ($n/50$) wins at $\le 50\%$ data; No-$n/50$ flips back & \pill{nored}{No} \\
-    \textbf{S4} & Small model ($l=25$) is almost as good & MAE rises ($+$0.027) and coverage drops to 86.65\% & \pill{partialamber}{Partial} \\
-    \bottomrule
-  \end{tabular}%
-  }
-\end{frame}
-
-% ==============================================================================
-% SLIDE 13: REALITY CHECK — TOP-N & LIMITATIONS
-% ==============================================================================
-\begin{frame}{Reality Check: Top-10 Quirks \& Limits}
+\begin{frame}{Reality Check: Top-10 Lists and Limits}
   \vspace{0.12cm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{darkcard}[height=5.0cm,valign=top]
-        {\small\bfseries\color{accent} USER 1 TOP-10 REALITY CHECK}\\[6pt]
-        {\small Low average error doesn't guarantee great Top-10 recommendations:}\\[5pt]
-        {\footnotesize \textbullet\ \textbf{Item-$k$NN \#1 pick:} \textit{Entertaining Angels}---an obscure movie with just \textbf{one} 5-star rating!}\\
-        \vspace{4pt}
-        {\footnotesize \textbullet\ \textbf{User-$k$NN top 6:} All tied at \textbf{5.000}, so real apps need a minimum-rating filter.}
+      \begin{darkcard}[height=5.05cm,valign=top]
+        {\small\bfseries\color{accent} WHY LOW MAE IS NOT ENOUGH}\\[4pt]
+        {\footnotesize For a sample user (User 1), Top-10 lists still show clear flaws:}\\[5pt]
+        {\footnotesize \textbullet\ \textbf{1-rating trap (Item-$k$NN):} Ranks a little known movie (\textit{Entertaining Angels}) \#1 from just one 5.0 rating.}\\[5pt]
+        {\footnotesize \textbullet\ \textbf{Score ties (User-$k$NN):} Top 6 movies all tie at \textbf{5.000}, so real apps need a minimum-rating filter.}
       \end{darkcard}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{metriccard}[height=5.0cm,valign=top]
+      \begin{metriccard}[height=5.05cm,valign=top]
         {\small\bfseries\color{darkcharcoal} HONEST LIMITATIONS}\\[6pt]
         \begin{itemize}\small
-          \item \textbf{Randomness ($\pm 0.003$):} Tiny gaps like 0.729 vs.\ 0.730 are basically a tie
-          \item \textbf{Older snapshot:} Paper 1 used a slightly larger internal dataset
-          \item \textbf{Scope:} Focused on the 9 core star-error tests (not speed or good/bad ROC-4)
+          \item \textbf{Random split noise ($\pm 0.003$):} Very small gaps (like 0.7290 vs.\ 0.7302) are basically a tie.
+          \item \textbf{Dataset difference:} Paper 1 used a slightly larger internal dataset (1,173 users).
+          \item \textbf{Scope:} Focused on the 9 main MAE tests (not ROC-4 or speed tests).
         \end{itemize}
       \end{metriccard}
     \end{column}
@@ -463,23 +385,23 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 14: CONCLUSION & 3 TAKEAWAYS
+% SLIDE 12: CONCLUSION & 3 TAKEAWAYS
 % ==============================================================================
-\begin{frame}{3 Simple Takeaways}
+\begin{frame}{Conclusion: Three Main Points}
   \vspace{0.05cm}
   \begin{metriccard}
-    {\normalsize\bfseries\color{accent} 1. The Classic User-$k$NN Basics Still Work}\\[2pt]
-    {\footnotesize Fixing tiny overlaps ($n/50$), picking top 30 neighbors, and subtracting user averages all hold up.}
+    {\normalsize\bfseries\color{accent} 1. Classic User-$k$NN Rules Still Work Well}\\[2pt]
+    {\footnotesize Lowering small overlaps ($n/50$), picking the top 30 neighbors, and subtracting user averages all hold true.}
   \end{metriccard}
   \vspace{0.14cm}
   \begin{metriccard}
-    {\normalsize\bfseries\color{accent} 2. Fair Baselines Can Flip Big Claims}\\[2pt]
-    {\footnotesize Item-$k$NN only beats User-$k$NN everywhere when User-$k$NN skips $n/50$ overlap protection.}
+    {\normalsize\bfseries\color{accent} 2. Strong Baselines Can Change Main Claims}\\[2pt]
+    {\footnotesize Item-$k$NN only beats User-$k$NN at every split when User-$k$NN leaves out $n/50$ overlap protection.}
   \end{metriccard}
   \vspace{0.14cm}
   \begin{darkcard}
-    {\normalsize\bfseries\color{white} 3. Always Check Coverage, Not Just Error}\\[2pt]
-    {\footnotesize Shrinking the model ($l=25$) hides a \textbf{13.35\%} coverage drop, and simple Bias-from-Mean wins when data is sparse.}
+    {\normalsize\bfseries\color{white} 3. Always Check Coverage Along with Error}\\[2pt]
+    {\footnotesize Small item models ($l=25$) hide a \textbf{13.35\%} loss in answered movies, and simple Bias-from-Mean beats both $k$NNs when data is sparse.}
   \end{darkcard}
 \end{frame}
 
