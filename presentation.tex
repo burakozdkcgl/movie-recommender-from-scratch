@@ -110,24 +110,30 @@
 \begin{document}
 
 % ==============================================================================
-% SLIDE 1: TITLE (Dark Charcoal Hero)
+% SLIDE 1: TITLE (Framed Dark Charcoal Card on Terracotta Backdrop)
 % ==============================================================================
 {
-\setbeamercolor{background canvas}{bg=darkcharcoal}
+\setbeamercolor{background canvas}{bg=accent}
 \setbeamertemplate{footline}{}
 \begin{frame}[plain]
-  \vspace*{0.75cm}
-  {\color{accent}\rule{2.4cm}{2.5pt}}\\[0.45cm]
-  {\footnotesize\bfseries\color{lightgraybg} DATA ACQUISITION AND PROCESSING \quad\textbullet\quad TERM PROJECT}\\[0.55cm]
-  {\Huge\bfseries\color{white} Revisiting Two Classic\\[4pt] Movie Recommender Papers}\\[0.35cm]
-  {\large\color{accent} Herlocker et al.\ (1999) \;\textcolor{midgray}{\&}\; Sarwar et al.\ (2001) on MovieLens-100K}\\[0.80cm]
-  \begin{tcolorbox}[sharp corners,colback=slategray,colframe=accent,boxrule=0pt,leftrule=3pt,top=7pt,bottom=7pt,left=10pt,right=10pt,width=0.92\textwidth,before upper={\RaggedRight}]
-    \color{white}\small Written from scratch in NumPy and pandas to check which classic results stay true on public data, and why some change.
-  \end{tcolorbox}
-  \vfill
-  {\small\color{lightgraybg}\textbf{\StudentOneName{}} (\texttt{\StudentOneNumber}) \quad\textcolor{accent}{\textbullet}\quad \textbf{\StudentTwoName{}} (\texttt{\StudentTwoNumber})}\\[3pt]
-  {\scriptsize\color{midgray} December 2026}
-  \vspace*{0.4cm}
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[darkcharcoal] ([xshift=0.42cm,yshift=0.42cm]current page.south west) rectangle ([xshift=-0.42cm,yshift=-0.42cm]current page.north east);
+  \end{tikzpicture}
+
+  \vspace*{0.20cm}
+  \centering
+  \begin{minipage}{\dimexpr\textwidth-0.76cm\relax}
+    {\color{accent}\rule{2.4cm}{2.5pt}}\\[0.26cm]
+    {\footnotesize\bfseries\color{lightgraybg} DATA ACQUISITION AND PROCESSING \quad\textbullet\quad TERM PROJECT}\\[0.28cm]
+    {\Huge\bfseries\color{white} Revisiting Two Classic\\[4pt] Movie Recommender Papers}\\[0.22cm]
+    {\large\color{accent} Herlocker et al.\ (1999) \;\textcolor{midgray}{\&}\; Sarwar et al.\ (2001) on MovieLens-100K}\\[0.16cm]
+    \begin{tcolorbox}[sharp corners,colback=slategray,colframe=accent,boxrule=0pt,leftrule=3pt,top=8pt,bottom=8pt,left=12pt,right=12pt,width=\textwidth,before upper={\RaggedRight}]
+      \color{white}\small Written from scratch in NumPy and pandas to check which classic results stay true on public data, and why some change.
+    \end{tcolorbox}
+    \vspace{0.34cm}
+    {\small\color{lightgraybg}\textbf{\StudentOneName{}} (\texttt{\StudentOneNumber}) \hfill\textcolor{accent}{\textbullet}\hfill \textbf{\StudentTwoName{}} (\texttt{\StudentTwoNumber})}\\[4pt]
+    {\scriptsize\color{midgray} December 2026}
+  \end{minipage}
 \end{frame}
 }
 
@@ -404,5 +410,30 @@
     {\footnotesize Small item models ($l=25$) hide a \textbf{13.35\%} loss in answered movies, and simple Bias-from-Mean beats both $k$NNs when data is sparse.}
   \end{darkcard}
 \end{frame}
+
+% ==============================================================================
+% SLIDE 12: THANK YOU (Framed Dark Charcoal Card on Terracotta Backdrop)
+% ==============================================================================
+{
+\setbeamercolor{background canvas}{bg=accent}
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[darkcharcoal] ([xshift=0.42cm,yshift=0.42cm]current page.south west) rectangle ([xshift=-0.42cm,yshift=-0.42cm]current page.north east);
+  \end{tikzpicture}%
+  \centering
+  \begin{minipage}{\dimexpr\textwidth-0.76cm\relax}
+    {\color{accent}\rule{2.4cm}{2.5pt}}\\[0.45cm]
+    {\Huge\bfseries\color{white} Thank You for Listening!}\\[0.35cm]
+    {\large\color{accent} Questions \& Discussion}\\[0.65cm]
+    \begin{tcolorbox}[sharp corners,colback=slategray,colframe=accent,boxrule=0pt,leftrule=3pt,top=8pt,bottom=8pt,left=12pt,right=12pt,width=\textwidth,before upper={\RaggedRight}]
+      \color{white}\small Revisiting Herlocker et al.\ (1999) \& Sarwar et al.\ (2001) on MovieLens-100K
+    \end{tcolorbox}
+    \vspace{0.95cm}
+    {\small\color{lightgraybg}\textbf{\StudentOneName{}} (\texttt{\StudentOneNumber}) \hfill\textcolor{accent}{\textbullet}\hfill \textbf{\StudentTwoName{}} (\texttt{\StudentTwoNumber})}\\[4pt]
+    {\scriptsize\color{midgray} December 2026}
+  \end{minipage}
+\end{frame}
+}
 
 \end{document}

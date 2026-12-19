@@ -108,21 +108,21 @@
 % SLIDE 6
 % ==============================================================================
 \slidepage{6}{Big Picture: All 9 Experiments}{s1color}{\StudentOneName{}}{~45 sec}{%
-``Here is the big picture across all nine experiments. All five of Herlocker's user-based rules hold true on MovieLens-100K: Pearson and Spearman tie, $n/50$ helps a lot, top-$k$ beats strict limits, subtracting user averages is essential, and Bias-from-Mean beats movie averages. On Sarwar's side, Adjusted Cosine clearly wins, neighborhood size and model size hold partially, and the density claim flips. Now \StudentTwoName{} and I will zoom into our three most interesting findings.''%
-}{Scan down the \textbf{Holds?} column on the right and transition to the 3 findings.}
+``Here is the big picture across all nine experiments. All five of Herlocker's user-based rules hold true on MovieLens-100K: Pearson and Spearman tie, $n/50$ helps a lot, top-$k$ beats strict limits, subtracting user averages is essential, and Bias-from-Mean beats movie averages. On Sarwar's side, Adjusted Cosine clearly wins, neighborhood size and model size hold partially, and the density claim flips. Now I will hand over to \StudentTwoName{} to walk through our three main findings.''%
+}{Scan down the \textbf{Holds?} column on the right, then hand off to \StudentTwoName{}.}
 
 % ==============================================================================
 % SLIDE 7
 % ==============================================================================
-\slidepage{7}{Finding 1: Fixing Small Overlaps (H2)}{s1color}{\StudentOneName{}}{~50 sec}{%
-``Our first main finding comes from Experiment H2. If two users only watched two movies in common and agreed on both, Pearson gives them a 100\% similarity weight---which is just luck. Multiplying their weight by $n/50$ when they share fewer than 50 movies cuts Pearson error by 0.0184 and Spearman error by 0.0210---twice as helpful as changing the similarity formula itself. And as we will see next, this single step changes Sarwar's main conclusion. Now I will hand over to \StudentTwoName{}.''%
-}{Point to the red vs.\ blue bars, then hand off to \StudentTwoName{}.}
+\slidepage{7}{Finding 1: Fixing Small Overlaps (H2)}{s2color}{\StudentTwoName{}}{~50 sec}{%
+``Thanks, \StudentOneName{}. Our first main finding comes from Experiment H2. If two users only watched two movies in common and agreed on both, Pearson gives them a 100\% similarity weight---which is just luck. Multiplying their weight by $n/50$ when they share fewer than 50 movies cuts Pearson error by 0.0184 and Spearman error by 0.0210---twice as helpful as changing the similarity formula itself. And as we will see next, this single step changes Sarwar's main conclusion.''%
+}{Point to the red vs.\ blue bars, then move to Finding 2.}
 
 % ==============================================================================
 % SLIDE 8
 % ==============================================================================
 \slidepage{8}{Finding 2: Sarwar's Main Claim Changes (S3)}{s2color}{\StudentTwoName{}}{~60 sec}{%
-``Thanks, \StudentOneName{}. Our second main finding is the claim that did not hold. Sarwar et al.\ reported that Item-$k$NN beats User-$k$NN at every training share. On the left chart, when we use 50\% or less of the data for training, our $n/50$ User-$k$NN in red actually beats Item-$k$NN in blue. When we turn off $n/50$ in teal, Item-$k$NN wins everywhere just like the paper. Also, at 20\% to 30\% training data, simple Bias-from-Mean in yellow beats both $k$NN models.''%
+``Our second main finding is the claim that did not hold. Sarwar et al.\ reported that Item-$k$NN beats User-$k$NN at every training share. On the left chart, when we use 50\% or less of the data for training, our $n/50$ User-$k$NN in red actually beats Item-$k$NN in blue. When we turn off $n/50$ in teal, Item-$k$NN wins everywhere just like the paper. Also, at 20\% to 30\% training data, simple Bias-from-Mean in yellow beats both $k$NN models.''%
 }{Trace the red ($n/50$), blue (Item), teal (No $n/50$), and yellow (Bias-from-Mean) lines.}
 
 % ==============================================================================
@@ -137,13 +137,20 @@
 % ==============================================================================
 \slidepage{10}{Reality Check: Top-10 \& Limits}{s2color}{\StudentTwoName{}}{~40 sec}{%
 ``Before we finish, two quick reality checks. First, low average error does not always give good Top-10 lists: without a minimum-rating filter, Item-$k$NN's top pick for User 1 is a little-known movie with just one 5-star rating, and User-$k$NN's top 6 picks all tie at 5.000. Second, random split noise is around $\pm 0.003$, Paper 1 used a slightly larger internal dataset, and we focused on the nine main MAE tests.''%
-}{Point to the Top-10 box on the left, then the limits on the right.}
+}{Point to the ``Why Low MAE Is Not Enough'' box on the left, then ``Honest Limitations'' on the right.}
 
 % ==============================================================================
 % SLIDE 11
 % ==============================================================================
 \slidepage{11}{Conclusion: Three Main Points}{s2color}{\StudentTwoName{}}{~40 sec}{%
-``To finish with three main points: first, Herlocker's classic User-$k$NN rules---$n/50$ weighting, top-30 neighbors, and subtracting user averages---all hold true. Second, Item-$k$NN only beats User-$k$NN at every split when User-$k$NN leaves out $n/50$ overlap protection. Third, always check coverage along with error---small models hide a 13.35\% drop in answered movies, and Bias-from-Mean beats both $k$NNs when data is sparse. Thank you, we are ready for your questions.''%
-}{Cover the three points and open Q\&A.}
+``To finish with three main points: first, Herlocker's classic User-$k$NN rules---$n/50$ weighting, top-30 neighbors, and subtracting user averages---all hold true. Second, Item-$k$NN only beats User-$k$NN at every split when User-$k$NN leaves out $n/50$ overlap protection. Third, always check coverage along with error---small models hide a 13.35\% drop in answered movies, and Bias-from-Mean beats both $k$NNs when data is sparse.''%
+}{Cover the three points and advance to the closing slide.}
+
+% ==============================================================================
+% SLIDE 12
+% ==============================================================================
+\slidepage{12}{Thank You for Listening!}{s2color}{\StudentTwoName{}}{~10 sec}{%
+``Thank you for listening! We are ready for any questions you may have.''%
+}{Thank the audience and open Q\&A.}
 
 \end{document}
