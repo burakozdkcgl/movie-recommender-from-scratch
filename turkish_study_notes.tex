@@ -491,4 +491,49 @@ Makalenin iddiası şudur: \textit{``\textbf{Bias-from-Mean}, sadece filmin orta
 
 \noindent\textbf{H5'in Özeti:} Sadece kullanıcının kendi puanlama huyunu (ortalamasını) hesaba katmak bile hatayı $0.8178$'den \textbf{0.7576}'ya düşürür; yani makalenin iddiası birebir doğrulanır. (Ayrıca kNN modellerimiz de $0.7251$--$0.7290$ MAE ile bu güçlü çıtanın altında kalarak kişiselleştirmenin gerçekten işe yaradığını kanıtlar.)
 
+\newpage
+\subsection{Deney S1: İki Filmin Benzerliğini En İyi Nasıl Ölçeriz? (Sarwar et al., 2001)}
+Artık kullanıcıları değil \textbf{filmleri} kıyaslıyoruz: \textit{``Inception'ı sevenler Interstellar'ı da seviyor mu?''} Bunu yapabilmek için iki filmin birbirine ne kadar benzediğini ölçen bir \textbf{benzerlik formülüne} ihtiyacımız var. Makalenin iddiası net: \textbf{Adjusted Cosine açık ara en iyisidir.}
+
+\begin{conclusionbox}
+\textbf{Bu İsimler Nereden Geliyor?}
+\begin{itemize}
+    \item \textbf{Cosine (Kosinüs Benzerliği):} İki sayı listesini uzayda iki ok gibi düşünüp \textbf{aralarındaki açıya} bakan genel bir benzerlik formülüdür (oklar aynı yöne bakıyorsa $1$'e yaklaşır, alakasızsa $0$ olur).
+    \item \textbf{Adjusted Cosine (Düzeltilmiş Kosinüs):} Sarwar et al.\ (2001) makalesinin \textbf{Item-Based kNN için} kullandığı özel kosinüs versiyonudur. Normal Kosinüs'ten farkı şudur: iki filmi karşılaştırırken açıyı ölçmeden \textit{önce}, her puanın içinden \textbf{o puanı veren kullanıcının kendi ortalamasını çıkarır}. \textit{(User-Based'de kullanıcıyı kıyaslarken kullanıcı ortalamasını çıkarınca adı zaten Pearson oluyordu; burada ise kıyasladığımız şey \textbf{film}, ama ortalamasını çıkardığımız şey \textbf{kullanıcı} olduğu için buna özel olarak \textbf{Adjusted Cosine} denir.)}
+\end{itemize}
+\end{conclusionbox}
+
+\begin{examplebox}[Örnek: Bol Kepçe Ali vs.\ Cimri Veli]
+Elimizde \textit{Matrix} ve \textit{Interstellar} diye iki film, bir de iki izleyici olsun:
+\begin{itemize}
+    \item \textbf{Ali} genelde yüksek puan verir (ortalaması \textbf{4.5}): \textit{Matrix}'e \textbf{5}, \textit{Interstellar}'a \textbf{4} vermiş.
+    \item \textbf{Veli} çok zor beğenir (ortalaması \textbf{2.0}): \textit{Matrix}'e \textbf{2}, \textit{Interstellar}'a \textbf{1} vermiş.
+\end{itemize}
+İkisi de \textit{Matrix}'i \textit{Interstellar}'dan 1 puan fazla sevmiş; tek farkları Ali'nin eli bol, Veli'nin eli sıkı.
+\end{examplebox}
+
+\begin{enumerate}
+    \item \textbf{\texttt{Pure Cosine} (Ham Kosinüs):} Kimsenin puanlama huyuna dokunmadan, verilen sayıları olduğu gibi alıp iki film vektörü arasındaki açıya bakar. Ali $5$ ve $4$, Veli $2$ ve $1$ verdiği için hesapta büyük sayılar veren Ali'nin etkisi Veli'yi ezer. Üstelik tüm puanlar pozitif olduğu için, alakasız iki film bile sırf ikisi de puan aldı diye benzer gibi görünebilir (\textit{MAE: \textbf{0.7701}}).
+    \item \textbf{\texttt{Pearson (Co-rated)}:} Burada kullanıcının değil, \textbf{filmin kendi ortalaması} çıkarılır (\textit{``Matrix genelde $3.5$ alıyor, Ali $5$ vermiş''}). Ama iki büyük sıkıntısı vardır: Birincisi, Veli'nin zaten her filme $1$--$2$ veren cimri biri olduğunu yine göremez. İkincisi, hesaplama yalnızca iki filmi \textbf{ortak izleyenler} üzerinden yapıldığı için, ortak izleyen sayısı azsa benzerlik puanı kolayca $+1$ veya $-1$'e fırlayıp gürültü üretir. Bu yüzden en kötü sonucu verir (\textit{MAE: \textbf{0.8389}, Coverage: \%99.51}).
+    \item \textbf{\texttt{Adjusted Cosine} (Kazanan):} Filmin değil, \textbf{her kullanıcının kendi ortalamasını} çıkarıp kosinüs açısına bakar! Ali'den $4.5$'i çıkarınca $(+0.5, -0.5)$, Veli'den $2.0$'ı çıkarınca $(0.0, -1.0)$ kalır; böylece kimin eli bol kimin eli sıkı tamamen temizlenir. Üstelik hesaplamadaki payda sadece ortak izleyenler değil, o filmleri izleyen \textbf{herkes} üzerinden alındığı için, az kişi ortak izledi diye benzerlik puanı boşuna şişmez (\textit{MAE: \textbf{0.7302}, RMSE: \textbf{0.9345}}).
+\end{enumerate}
+
+\noindent\textbf{Tahmin nasıl yapılır?} Benzerlikler bulunduktan sonra sadece pozitif benzerlikler tutulur ve kullanıcının izlediği en benzer $k$ filmin ağırlıklı ortalaması alınır.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lccc}
+\toprule
+\rowcolor{darkcharcoal}
+\thdr{Film Benzerlik Formülü} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
+\midrule
+\rowcolor{accentsoft}
+\textbf{\texttt{Adjusted Cosine} (Kazanan)} & \textbf{0.7302} & \textbf{0.9345} & \textbf{\%99.82} \\
+\texttt{Pure Cosine} & 0.7701 & 0.9847 & \%99.82 \\
+\texttt{Pearson (Co-rated)} & 0.8389 & 1.0467 & \%99.51 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \end{document}
