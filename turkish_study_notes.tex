@@ -155,7 +155,7 @@ Eğer sistem senin \textit{Inception} filmine $4.8$ vereceğini tahmin ederse, o
 \end{conclusionbox}
 
 % ============================================================================
-\section{Veriyi Hazırlama (\texttt{data\_pipeline.py})}
+\section{Veriyi Hazırlama}
 % ============================================================================
 
 Sistem işe başlamadan önce veriyi temizler ve sınav için ikiye böler. Bunu bir \textbf{öğrenciyi sınava hazırlamak} gibi düşünebilirsin:
@@ -175,7 +175,7 @@ Ali \textit{Matrix}'e \textbf{5}, \textit{Titanic}'e \textbf{4}, \textit{Avatar}
 \end{examplebox}
 
 % ============================================================================
-\section{Taban Modeller / Baselines (\texttt{baselines.py})}
+\section{Taban Modeller / Baselines}
 % ============================================================================
 
 \textbf{Baseline (Taban Model)} demek, \textit{``hiç akıllı veya kişiselleştirilmiş bir algoritma kullanmadan, en basit mantıkla tahmin yapsak ne kadar başarılı oluruz?''} demektir.
@@ -218,7 +218,7 @@ Bu yöntem hala \textit{``Ali aksiyon sever mi, Ayşe ile zevki benziyor mu?''} 
 
 Artık herkes için aynı tahmini yapmak yerine, \textbf{senin zevkine özel} tahmin üreten iki ana motora geçiyoruz.
 
-\subsection{1. Yöntem: User-Based kNN (\texttt{user\_knn.py} --- Herlocker et al., 1999)}
+\subsection{1. Yöntem: User-Based kNN (Herlocker et al., 1999)}
 \textbf{Mantık:} \textit{``Bana senin gibi olan arkadaşlarını bul, onların fikrini sorayım.''}
 
 Diyelim ki \textbf{Ali}, \textit{Inception} filmini henüz izlemedi ve kaç puan vereceğini merak ediyoruz:
@@ -235,7 +235,7 @@ Diyelim ki \textbf{Ali}, \textit{Inception} filmini henüz izlemedi ve kaç puan
     \end{itemize}
 \end{enumerate}
 
-\subsection{2. Yöntem: Item-Based kNN (\texttt{item\_knn.py} --- Sarwar et al., 2001)}
+\subsection{2. Yöntem: Item-Based kNN (Sarwar et al., 2001)}
 \textbf{Mantık:} \textit{``İnsanları boşver; senin daha önce sevdiğin \textbf{filmlere} benzeyen filmlere bakalım.''}
 
 Yine \textbf{Ali} ve \textit{Inception} örneğinden gidelim:
@@ -265,7 +265,7 @@ Yine \textbf{Ali} ve \textit{Inception} örneğinden gidelim:
 
 \newpage
 % ============================================================================
-\section{Başarı Nasıl Ölçülür? (\texttt{evaluation.py})}
+\section{Başarı Nasıl Ölçülür?}
 % ============================================================================
 
 Elimizde tahmin yapan modeller var; \textit{``Hangisi daha iyi?''} sorusunu gizlenen \%20'lik test verisi üzerinde 3 metrikle cevaplarız:
@@ -416,5 +416,47 @@ Burada sayı sınırı koymak yerine \textit{``Ben sadece benzerliği $|w| > \ta
 \end{table}
 
 \noindent\textbf{H3'ün Özeti:} Yüksek bir benzerlik barajı (\texttt{threshold}) koymak modeli kör ve sessiz bırakır (Coverage hızla çöker). \texttt{best-n} ($k=30$) ise hem neredeyse tüm filmlere cevap verir (\textbf{\%99.82} Coverage), hem de en düşük hatayı (\textbf{0.7290} MAE) yakalar.
+
+\newpage
+\subsection{Deney H4: Komşuların Puanlarını Nasıl Dengelemeliyiz?}
+\textbf{Soru:} \textit{``En iyi 30 komşumuzu bulduk. Peki onların verdiği puanları direkt ortalamaya mı sokmalıyız, yoksa herkesin 'puan verme huyunu' düzeltip mi hesaplamalıyız?''}
+
+\begin{examplebox}[Senaryo: Ali ve 3 Arkadaşı]
+Tahmin yapacağımız \textbf{Ali}'nin ortalaması \textbf{3.0} olsun. Filmi izlemiş \textbf{3 arkadaşı} ise şöyle puanlar vermiş:
+\begin{itemize}
+    \item \textbf{Ayşe (bol kepçe):} Her filme $4$ veya $5$ veriyor (ortalaması \textbf{4.5}). Bu filme \textbf{5.0} vermiş.
+    \item \textbf{Eda (sakin puan veren):} Hayatı boyunca filmlere hep $2.5, 3.0, 3.5$ vermiş (ortalaması \textbf{3.0}). Bu filme \textbf{3.5} vermiş.
+    \item \textbf{Can (uçlarda puan veren):} Sevdiğine $5$, sevmediğine $1$ basıyor (ortalaması yine \textbf{3.0}). Bu filme \textbf{3.5} vermiş.
+\end{itemize}
+\end{examplebox}
+
+\begin{enumerate}
+    \item \textbf{\texttt{None} (Hiç Düzeltme Yok):} Kimsenin huyuna bakmaz; direkt $5.0$, $3.5$, $3.5$ puanlarının ortalamasını alır. Ayşe zaten her şeye $4$--$5$ verdiği için tahmini gereksiz yukarı çeker (\textit{MAE: \textbf{1.0500}} --- en basit Global Mean baseline'ından bile kötü!).
+    \item \textbf{\texttt{Deviation-from-Mean} (Ortalamadan Ne Kadar Saptı?):} Önce herkesin kendi ortalamasını çıkarır: Ayşe ($5.0 - 4.5 = +0.5$), Eda ($3.5 - 3.0 = +0.5$), Can ($3.5 - 3.0 = +0.5$). Sonra bu $+0.5$'i Ali'nin ortalamasına ekler: $3.0 + 0.5 = 3.5$. Ayşe'nin bol kepçeliğini çözer (\textit{MAE: \textbf{0.7290}}), ama Eda ile Can'a \textbf{aynı} muameleyi yapar. Oysa Eda hayatında zaten en fazla $3.5$ veren biri (yani filme \textbf{bayılmış!}); Can ise bayıldığı filme $5$ veren biri ($3.5$ onun için \textbf{eh işte} demek!).
+    \item \textbf{\texttt{Z-Score} (Puan Verme Genişliğini de Hesaba Katma --- Kazanan):} Şuna bakar: \textit{``Bu kişinin puanları ne kadar geniş bir aralıkta geziniyor?''} (İstatistikte buna standart sapma denir.)
+    \begin{itemize}
+        \item \textbf{Eda} hep $2.5$--$3.5$ arasında daracık bir yerde puan verdiği için bu genişlik sayısı küçük çıkar (\textbf{0.5}).
+        \item \textbf{Can} $1$--$5$ arasında çok geniş puanlar verdiği için bu genişlik sayısı büyük çıkar (\textbf{2.0}).
+    \end{itemize}
+    Z-Score, ikisinin $+0.5$ olan farkını kendi bu genişlik sayısına böler: Eda için $\frac{0.5}{0.5} = \mathbf{+1.0}$ (\textit{``Eda normalde hiç uçmaz, demek ki bu filmi çok sevmiş!''}), Can için $\frac{0.5}{2.0} = \mathbf{+0.25}$ (\textit{``Can normalde 5'leri havada uçurur, 3.5 onun için sıradan.''}). Sonra çıkan sonucu Ali'nin kendi puan genişliğine göre tekrar ayarlayıp Ali'nin ortalamasına ekler (\textit{MAE: \textbf{0.7251}}, \textit{RMSE: \textbf{0.9338}} --- en iyi sonuç!).
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lccc}
+\toprule
+\rowcolor{darkcharcoal}
+\thdr{Normalizasyon Yöntemi (\texttt{H4\_normalization.csv})} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
+\midrule
+\texttt{None (Weighted Avg)} & 1.0500 & 1.3701 & \%99.82 \\
+\texttt{Deviation-from-Mean} & 0.7290 & 0.9365 & \%99.82 \\
+\rowcolor{accentsoft}
+\textbf{\texttt{Z-Score} (Kazanan)} & \textbf{0.7251} & \textbf{0.9338} & \textbf{\%99.82} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{H4'ün Özeti:} Kullanıcıların puanlama ortalamasını hesaba katmamak (\texttt{None}) modeli tamamen bozar. Ortalamadan sapma (\texttt{Deviation-from-Mean}) büyük bir sıçrama sağlar; üzerine kişilerin puan verme genişliğini de eşitleyen \texttt{Z-Score} ise en düşük hatayı verir.
 
 \end{document}
