@@ -153,4 +153,106 @@
 ``That was all we have got to say. Thank you for your time!''%
 }{Thank the audience and open Q\&A.}
 
+% ==============================================================================
+% Q&A PAGE 1: CORE CONCEPTS & EXPERIMENTAL FINDINGS
+% ==============================================================================
+\begin{tcolorbox}[sharp corners,colback=darkcharcoal,colframe=accent,boxrule=0pt,leftrule=4pt,top=6pt,bottom=6pt,left=10pt,right=10pt]
+  {\large\bfseries\color{white} Potential Questions — Part 1: Concepts \& Findings}\\[2pt]
+  {\scriptsize\color{lightgraybg} Knowledge-focused questions an instructor may ask directly from the slides.}
+\end{tcolorbox}
+\vspace{5pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=6pt,bottom=6pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q1 (Data): Why is replacing missing ratings with \texttt{0} instead of \texttt{NaN} such a critical mistake?}\\[3pt]
+  {\small\color{darkcharcoal} ``Because \texttt{0} is treated as a real rating worse than 1 star. That pulls down user and movie averages, distorts similarity scores, and confuses unseen movies with movies the user hated.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=6pt,bottom=6pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q2 (Metrics): Why did you evaluate with MAE instead of RMSE or ranking metrics like NDCG?}\\[3pt]
+  {\small\color{darkcharcoal} ``Both Herlocker (1999) and Sarwar (2001) use MAE as their primary metric, so using MAE lets us reproduce and compare their exact claims. RMSE penalizes large errors more heavily, while ranking metrics evaluate Top-N lists rather than rating prediction.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=6pt,bottom=6pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q3 (Algorithms): Why does Item-$k$NN prefer Adjusted Cosine over regular Pearson or Cosine?}\\[3pt]
+  {\small\color{darkcharcoal} ``Adjusted Cosine subtracts each user's average rating before comparing movies. This removes the bias between strict and generous raters, which raw Cosine ignores and item-mean Pearson handles less cleanly.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=6pt,bottom=6pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q4 (Finding 1): Why do 2-movie overlaps cause fake 100\% similarities, and why does $n/50$ barely affect Raw Cosine?}\\[3pt]
+  {\small\color{darkcharcoal} ``With only 2 co-rated movies, Pearson or Spearman looks only at those two points and often hits $+1.0$ or $-1.0$ by pure luck. $n/50$ scales down small overlaps. Raw Cosine already divides by full-vector lengths across all rated items, so rare pairs naturally get smaller scores.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=6pt,bottom=6pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q5 (Finding 2): Why did User-$k$NN ($n/50$) beat Item-$k$NN at $\le 50\%$ training data, unlike Sarwar's paper?}\\[3pt]
+  {\small\color{darkcharcoal} ``In Sarwar's paper, the User-$k$NN baseline did not use $n/50$ overlap protection. When training data is sparse, unscaled user similarities become noisy and hurt User-$k$NN. Once we add $n/50$, User-$k$NN stays stronger at low training densities.''}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=5pt,bottom=5pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q6 (Finding 2): Why does simple Bias-from-Mean beat both $k$NN models at 20\%--30\% training data?}\\[3pt]
+  {\small\color{darkcharcoal} ``At 20\%--30\% training data, users and movies share very few ratings, so neighbour similarities become noisy. Bias-from-Mean avoids individual neighbour noise by pooling all available ratings for a movie into one stable average offset.''}
+\end{tcolorbox}
+\vspace{5pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=5pt,bottom=5pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q7 (Cold Start): What does your system return when a test user or movie has zero training ratings?}\\[3pt]
+  {\small\color{darkcharcoal} ``Both $k$NN models return \texttt{NaN} because they have no history to match, which lowers coverage rather than guessing. Our non-personalized baselines fall back to the global training mean so they still return a valid rating.''}
+\end{tcolorbox}
+
+\newpage
+
+% ==============================================================================
+% Q&A PAGE 2: DESIGN CHOICES, TRADE-OFFS & PRACTICAL LIMITS
+% ==============================================================================
+\begin{tcolorbox}[sharp corners,colback=darkcharcoal,colframe=accent,boxrule=0pt,leftrule=4pt,top=6pt,bottom=6pt,left=10pt,right=10pt]
+  {\large\bfseries\color{white} Potential Questions — Part 2: Design \& Trade-Offs}\\[2pt]
+  {\scriptsize\color{lightgraybg} Design-focused questions about methodology, scalability, and real-world deployment.}
+\end{tcolorbox}
+\vspace{6pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=5pt,bottom=5pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q8 (Validation): How did you prevent data leakage and pick $k=30$ without peeking at the test set?}\\[3pt]
+  {\small\color{darkcharcoal} ``We split the ratings first and compute all averages and similarities strictly from the training set. We checked $k=30$ on an internal 80/20 validation split inside the training data, never touching the test set.''}
+\end{tcolorbox}
+\vspace{5pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=5pt,bottom=5pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q9 (Splitting): Why did you use 3 random seeds instead of MovieLens's built-in \texttt{u1}--\texttt{u5} or time-based splits?}\\[3pt]
+  {\small\color{darkcharcoal} ``MovieLens's built-in splits are fixed at 80/20, whereas Experiment S3 sweeps training shares from 10\% to 90\%. Averaging 3 random seeds follows the papers' protocol and separates real differences from random split noise ($\pm 0.003$).''}
+\end{tcolorbox}
+\vspace{5pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=5pt,bottom=5pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q10 (Tuning): In Experiment S2, why does Item-$k$NN error rise slightly after $k=20$ instead of staying flat?}\\[3pt]
+  {\small\color{darkcharcoal} ``Once $k$ grows past 20--30, the model starts including weakly similar movies in the neighbourhood. Those extra matches add noise to the weighted average and slightly hurt accuracy.''}
+\end{tcolorbox}
+\vspace{5pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=5pt,bottom=5pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q11 (Coverage): In Finding 3 ($l=25$), why did coverage drop by 13.35\% even for movies that were not new?}\\[3pt]
+  {\small\color{darkcharcoal} ``Only 40 of the 2,653 missed cases were truly unseen movies. In most cases, the movie had plenty of ratings, but the active user simply had not rated any of that movie's top-25 closest matches.''}
+\end{tcolorbox}
+\vspace{5pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=5pt,bottom=5pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q12 (Scalability): Why does Item-$k$NN scale better in production, and is that also true on MovieLens-100K?}\\[3pt]
+  {\small\color{darkcharcoal} ``In real platforms, users outnumber items by millions and tastes change fast, so precomputing a stable item-item table offline is much faster. Interestingly, on MovieLens-100K there are more movies (1,682) than users (943), so the item table is actually larger here.''}
+\end{tcolorbox}
+\vspace{5pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=5pt,bottom=5pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q13 (Edge Cases): What if a predicted rating falls outside $[1, 5]$, and how do you handle negative similarities?}\\[3pt]
+  {\small\color{darkcharcoal} ``We clip all predictions to the MovieLens bounds $[1.0, 5.0]$. In User-$k$NN, we rank neighbours by $|w|$ and let negative weights push predictions in the opposite direction, whereas Item-$k$NN keeps only positive similarities ($s > 0$).''}
+\end{tcolorbox}
+\vspace{5pt}
+
+\begin{tcolorbox}[sharp corners,colback=lightgraybg,colframe=accent,boxrule=0pt,leftrule=3pt,top=5pt,bottom=5pt,left=10pt,right=10pt,before upper={\RaggedRight}]
+  {\small\bfseries\color{accent} Q14 (Practical): How would you fix the Top-10 obscure-movie trap and score ties in a real recommender app?}\\[3pt]
+  {\small\color{darkcharcoal} ``We would add a minimum-rating support filter---such as requiring at least 20 ratings before recommending a movie---or apply Bayesian smoothing to pull extreme 1-rating scores toward the movie average.''}
+\end{tcolorbox}
+
 \end{document}
