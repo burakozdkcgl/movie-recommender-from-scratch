@@ -610,4 +610,41 @@ Ama deneyi koştuğumuzda \textbf{3 önemli gerçek} ortaya çıkıyor:
 \textbf{Sunum Notu:} \textit{``Hangi bulgu makaleyle birebir uyuşmadı ve neden?''} sorusuna verilecek en güçlü cevap budur: Item-Based yalnızca $n/50$ ağırlıklandırması kapalıyken her yoğunlukta kazanır; $n/50$ açıldığında User-Based $x \le 0.8$ aralığında öne geçer.
 \end{conclusionbox}
 
+\newpage
+\subsection{Deney S4: Modeli Küçültürsek Ne Olur? (\texorpdfstring{$\text{model\_size} = l$}{model\_size = l})}
+Normalde Item-Based kNN, $1\,682$ filmin her biri için diğer $1\,681$ filmle olan benzerliğini hafızada tutar. Büyük bir sitede (ör.\ milyonlarca üründe) bu çok yer kaplar. Bu deneyde şu soruyu soruyoruz: \textit{``Her film için tüm diğer filmleri tutmak yerine, sadece en benzer $l$ tane filmi saklasak ($l = 25, 50, 75, 100, 150, 200$) geri kalanını atsak model hala iyi çalışır mı?''}
+
+Makalenin iddiası şudur: \textit{``Küçük bir model bile neredeyse aynı derecede isabetlidir.''}
+
+\begin{examplebox}[Örnek: Neden Küçük Modelde Cevapsız Sorular Artar?]
+Diyelim ki \textit{Inception} filminin yanında sadece en benzer \textbf{25 filmi} sakladın, gerisini sildin. Ali de \textit{Inception}'ı merak ediyor ama Ali bu sakladığın $25$ filmin \textbf{hiçbirini izlememiş} (başka $80$ film izlemiş).
+\begin{itemize}
+    \item \textbf{Ne olur?} Sistem o $25$ filme bakar, Ali'nin izlediği tek bir tane bile bulamaz ve \textit{``tahmin yapamıyorum''} deyip boş döner!
+    \item Yani model \textbf{cevap verebildiği} sorularda fena tahmin yapmasa da (MAE $0.7572$), soruların önemli bir kısmına \textbf{hiç cevap veremez} hale gelir (Coverage $\%99.82$'den \textbf{\%86.65}'e düşer!).
+\end{itemize}
+\textit{(Nitekim Seed 1 analizinde $l=25$ iken $20\,000$ test sorusunun $2\,653$ tanesi cevapsız kalır.)}
+\end{examplebox}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{cccc}
+\toprule
+\rowcolor{darkcharcoal}
+\thdr{Saklanan Film Sayısı ($l$)} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage (Kapsama)} \\
+\midrule
+25 & 0.7572 & 1.0087 & \textbf{\%86.65} \textit{(Ciddi kayıp!)} \\
+50 & 0.7480 & 0.9808 & \%94.95 \\
+75 & 0.7414 & 0.9639 & \%97.60 \\
+100 & 0.7383 & 0.9555 & \%98.67 \\
+\rowcolor{accentsoft}
+\textbf{150 (Dengeli Nokta)} & \textbf{0.7330} & \textbf{0.9437} & \textbf{\%99.40} \\
+200 & 0.7317 & 0.9392 & \%99.63 \\
+\texttt{All} (Tümü) & 0.7302 & 0.9345 & \%99.82 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{S4'ün Özeti:} Makale \textit{``küçük model de neredeyse aynı isabeti verir''} derken Coverage kaybını görmezden gelmemek gerekir: $l = 25$ gibi aşırı küçük modellerde hata çok patlamasa bile kapsama oranı \textbf{\%86.65}'e düşer. Pratikte \textbf{$l = 150$} seçmek çok iyi bir dengedir; her film için $1\,681$ komşu yerine sadece $150$ tanesini tutarak büyük bellek tasarrufu sağlanırken \textbf{\%99.40} kapsama ve neredeyse tam model kadar düşük hata (\textbf{0.7330} MAE) elde edilir.
+
 \end{document}
