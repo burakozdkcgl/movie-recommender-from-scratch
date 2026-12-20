@@ -72,85 +72,85 @@
 % ==============================================================================
 % SLIDE 1
 % ==============================================================================
-\slidepage{1}{Title Slide}{s1color}{\StudentOneName{}}{~20 sec}{%
-``Hello everyone. Today \StudentTwoName{} and I are presenting our term project. We wrote two classic movie recommender papers---Herlocker et al.\ from 1999 and Sarwar et al.\ from 2001---from scratch in NumPy and pandas on the MovieLens-100K dataset. Our goal was to check which classic results stay true and why some change.''%
-}{Introduce \StudentTwoName{} and move to Slide 2.}
+\slidepage{1}{Title Slide}{s1color}{\StudentOneName{}}{~15 sec}{%
+``Hello everyone. Our term project is about reproducing two classic papers on movie recommendation systems. We checked which of their results match with ours and where we got different outcomes.''%
+}{Move to Slide 2.}
 
 % ==============================================================================
 % SLIDE 2
 % ==============================================================================
-\slidepage{2}{Goal: Predicting Movie Ratings}{s1color}{\StudentOneName{}}{~30 sec}{%
-``The problem both papers solve is simple: based on the movies you rated before, how many stars will you give a movie you have not seen yet? Herlocker et al.\ use User-Based $k$NN---they find people with similar tastes and use their ratings. Sarwar et al.\ use Item-Based $k$NN---they find movies similar to ones you rated, and claim this beats user-based filtering at every training share. Because both papers use MovieLens and the same star-error score, we can test all nine experiments side by side.''%
-}{Point left for User-$k$NN, right for Item-$k$NN.}
+\slidepage{2}{Goal: Predicting Movie Ratings}{s1color}{\StudentOneName{}}{~25 sec}{%
+``Both papers try to solve the same problem which is to guess how you will rate a movie you have not seen before based on your previous ratings. Paper 1 finds people with similar tastes and uses their ratings. Paper 2 finds movies similar to the ones you have already rated, and Paper 2 claims to beat the first method. In our nine experiments, we use the same dataset and the same error measure, so we can compare both approaches side by side.''%
+}{Point left for Paper 1, right for Paper 2.}
 
 % ==============================================================================
 % SLIDE 3
 % ==============================================================================
-\slidepage{3}{The Data: MovieLens-100K}{s1color}{\StudentOneName{}}{~25 sec}{%
-``We use the public MovieLens-100K dataset: 943 users, 1,682 movies, and 100,000 ratings from 1 to 5 stars. Almost 94\% of the table is empty, and our check found zero duplicates and zero wrong values. The main cleaning rule is to keep missing ratings as \texttt{NaN}, never zero---because putting zero makes an unseen movie look worse than 1 star and breaks the averages and similarity scores.''%
+\slidepage{3}{The Data: MovieLens-100K}{s1color}{\StudentOneName{}}{~15 sec}{%
+``We use MovieLens dataset, where nearly 94\% of the table is empty. On the charts, you can see the data is very uneven: most movies have very few ratings, while a small group gets most of the activity. That imbalance is why overlap size matters so much in our results.''%
 }{Point to \textbf{93.70\%}, then the three charts.}
 
 % ==============================================================================
 % SLIDE 4
 % ==============================================================================
-\slidepage{4}{How We Measure Results}{s1color}{\StudentOneName{}}{~30 sec}{%
-``Before looking at the results, here are the two scores we show for every test. First, MAE stands for Mean Absolute Error---it tells us, on average, how many stars our guess is away from the real rating; lower is better. Second, Coverage is the percent of test movies the model can actually answer instead of returning \texttt{NaN}. To keep every test fair, we average across three random splits, learn all statistics only from training data, and change one setting at a time.''%
+\slidepage{4}{How We Measure Results}{s1color}{\StudentOneName{}}{~20 sec}{%
+``We check two things in every experiment: Mean Absolute Error and Coverage. Mean Absolute Error shows how close our predictions are to the real rating. Whereas Coverage shows the percentage of movies the model can actually predict. Both are important---we need low error and high coverage at the same time.''%
 }{Point left for MAE, right for Coverage.}
 
 % ==============================================================================
 % SLIDE 5
 % ==============================================================================
-\slidepage{5}{How Both Models Work}{s1color}{\StudentOneName{}}{~45 sec}{%
-``Both $k$NN models share the same setup, just from opposite sides. User-$k$NN compares users with Pearson correlation and $n/50$ overlap weighting, picks the top 30 neighbors, and subtracts each neighbor's average rating---reaching 0.7290 MAE. Item-$k$NN uses Adjusted Cosine to remove user habits, picks the top 30 similar movies you already rated, and averages your own scores---reaching 0.7302 MAE. Both easily beat all three simple baselines, including Bias-from-Mean at 0.7576.''%
+\slidepage{5}{How Both Models Work}{s1color}{\StudentOneName{}}{~25 sec}{%
+``Let's look at how our models work. User-based $k$NN compares users with Pearson correlation, overlap weighting, and mean normalization. Item-based $k$NN uses Adjusted Cosine on movies you already rated. Both achieve almost the same accuracy, and clearly beat simple baselines such as Global Mean or Bias-from-Mean.''%
 }{Point left for User-$k$NN, right for Item-$k$NN, then the bottom baseline bar.}
 
 % ==============================================================================
 % SLIDE 6
 % ==============================================================================
-\slidepage{6}{Big Picture: All 9 Experiments}{s1color}{\StudentOneName{}}{~45 sec}{%
-``Here is the big picture across all nine experiments. All five of Herlocker's user-based rules hold true on MovieLens-100K: Pearson and Spearman tie, $n/50$ helps a lot, top-$k$ beats strict limits, subtracting user averages is essential, and Bias-from-Mean beats movie averages. On Sarwar's side, Adjusted Cosine clearly wins, neighborhood size and model size hold partially, and the density claim flips. Now I will hand over to \StudentTwoName{} to walk through our three main findings.''%
-}{Scan down the \textbf{Holds?} column on the right, then hand off to \StudentTwoName{}.}
+\slidepage{6}{Big Picture: All 9 Experiments}{s1color}{\StudentOneName{}}{~30 sec}{%
+``This table summarizes all nine experiments. Every claim from Paper 1 holds true. From Paper 2, the Adjusted Cosine claim holds, the other two claims hold only partially, and the main claim, which is that Item-based beats User-based at every split fails. Now we will explain our three key findings.''%
+}{Scan down the \textbf{Holds?} column on the right, -you can read the claims from slides when speaking- after finishing, hand off to \StudentTwoName{}.}
 
 % ==============================================================================
 % SLIDE 7
 % ==============================================================================
-\slidepage{7}{Finding 1: Fixing Small Overlaps (H2)}{s2color}{\StudentTwoName{}}{~50 sec}{%
-``Thanks, \StudentOneName{}. Our first main finding comes from Experiment H2. If two users only watched two movies in common and agreed on both, Pearson gives them a 100\% similarity weight---which is just luck. Multiplying their weight by $n/50$ when they share fewer than 50 movies cuts Pearson error by 0.0184 and Spearman error by 0.0210---twice as helpful as changing the similarity formula itself. And as we will see next, this single step changes Sarwar's main conclusion.''%
+\slidepage{7}{Finding 1: Fixing Small Overlaps (H2)}{s2color}{\StudentTwoName{}}{~30 sec}{%
+``Our first key finding comes from fixing small overlaps. Two users with only a couple of movies in common can look 100\% similar by luck. Scaling down weights drops the error clearly for Pearson and Spearman. In fact, this simple fix improves accuracy much more than changing the similarity formula.''%
 }{Point to the red vs.\ blue bars, then move to Finding 2.}
 
 % ==============================================================================
 % SLIDE 8
 % ==============================================================================
-\slidepage{8}{Finding 2: Sarwar's Main Claim Changes (S3)}{s2color}{\StudentTwoName{}}{~60 sec}{%
-``Our second main finding is the claim that did not hold. Sarwar et al.\ reported that Item-$k$NN beats User-$k$NN at every training share. On the left chart, when we use 50\% or less of the data for training, our $n/50$ User-$k$NN in red actually beats Item-$k$NN in blue. When we turn off $n/50$ in teal, Item-$k$NN wins everywhere just like the paper. Also, at 20\% to 30\% training data, simple Bias-from-Mean in yellow beats both $k$NN models.''%
+\slidepage{8}{Finding 2: Sarwar's Main Claim Changes (S3)}{s2color}{\StudentTwoName{}}{~40 sec}{%
+``Our second key finding is the claim that did not match. Paper 2 claimed Item-based beats User-based at every training share. On the left chart, when we use 50\% or less of the data for training, our User-based model in red actually beats the Item-based model in blue. Item-based only wins everywhere if we turn off overlap weighting. And another big surprise is from Bias-from-Mean in the yellow line: when training data is very sparse at 20 to 30\%, simple Bias-from-Mean beats both $k$NN models.''%
 }{Trace the red ($n/50$), blue (Item), teal (No $n/50$), and yellow (Bias-from-Mean) lines.}
 
 % ==============================================================================
 % SLIDE 9
 % ==============================================================================
-\slidepage{9}{Finding 3: Cost of Small Models (S4)}{s2color}{\StudentTwoName{}}{~50 sec}{%
-``Our third main finding looks at model size in Experiment S4. Saving only the top 25 similar movies per movie saves memory, but coverage drops from 99.82\% down to 86.65\%---leaving 13.35\% of test movies unanswered, while MAE rises by 0.0271. Our check shows only 40 of the 2,653 missed pairs were new movies with zero ratings; most happened because active users simply had not rated any of a movie's top-25 matches.''%
+\slidepage{9}{Finding 3: Cost of Small Models (S4)}{s2color}{\StudentTwoName{}}{~30 sec}{%
+``Our third key finding is about model size. To save memory, Paper 2 suggested keeping only a small number of similar movies per movie in the model. During the experiment, coverage dropped significantly, leaving many movies unanswered, while error also increased slightly. We figured out the reason is that users simply have not rated any of those few closest matches.''%
 }{Point to the coverage drop card and the dashed red line.}
 
 % ==============================================================================
 % SLIDE 10
 % ==============================================================================
-\slidepage{10}{Reality Check: Top-10 \& Limits}{s2color}{\StudentTwoName{}}{~40 sec}{%
-``Before we finish, two quick reality checks. First, low average error does not always give good Top-10 lists: without a minimum-rating filter, Item-$k$NN's top pick for User 1 is a little-known movie with just one 5-star rating, and User-$k$NN's top 6 picks all tie at 5.000. Second, random split noise is around $\pm 0.003$, Paper 1 used a slightly larger internal dataset, and we focused on the nine main MAE tests.''%
+\slidepage{10}{Reality Check: Top-10 \& Limits}{s2color}{\StudentTwoName{}}{~35 sec}{%
+``Before we conclude, we should also keep a few practical limits in mind. Even when average error is low, Top-10 recommendation lists can still fail without a minimum-rating filter---for instance, a movie with just one 5-star rating can jump to first place. There are also some limitations when comparing the models, such as small random noise when splitting the data and Paper 1 using a slightly larger dataset. Also, we focused only on error tests and did not include any performance tests.''%
 }{Point to the ``Why Low MAE Is Not Enough'' box on the left, then ``Honest Limitations'' on the right.}
 
 % ==============================================================================
 % SLIDE 11
 % ==============================================================================
-\slidepage{11}{Conclusion: Three Main Points}{s2color}{\StudentTwoName{}}{~40 sec}{%
-``To finish with three main points: first, Herlocker's classic User-$k$NN rules---$n/50$ weighting, top-30 neighbors, and subtracting user averages---all hold true. Second, Item-$k$NN only beats User-$k$NN at every split when User-$k$NN leaves out $n/50$ overlap protection. Third, always check coverage along with error---small models hide a 13.35\% drop in answered movies, and Bias-from-Mean beats both $k$NNs when data is sparse.''%
+\slidepage{11}{Conclusion: Three Main Points}{s2color}{\StudentTwoName{}}{~20 sec}{%
+``To sum up, classic User-based rules from Paper 1 still work well. We also saw that small setup choices can change a paper's main claim. And finally, we should always check coverage along with error.''%
 }{Cover the three points and advance to the closing slide.}
 
 % ==============================================================================
 % SLIDE 12
 % ==============================================================================
 \slidepage{12}{Thank You for Listening!}{s2color}{\StudentTwoName{}}{~10 sec}{%
-``Thank you for listening! We are ready for any questions you may have.''%
+``That was all we have got to say. Thank you for your time!''%
 }{Thank the audience and open Q\&A.}
 
 \end{document}
