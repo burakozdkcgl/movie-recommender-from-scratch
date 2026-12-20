@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import time
 from pathlib import Path
 from typing import Iterable
 
@@ -38,13 +39,29 @@ LATEX_AUX_EXTENSIONS = (
 )
 
 
+def _unlink_with_retry(path: Path, retries: int = 3, delay: float = 0.2) -> bool:
+    """Try unlinking `path`, retrying briefly on transient Windows file locks."""
+    for attempt in range(retries):
+        try:
+            path.unlink()
+            return True
+        except PermissionError as exc:
+            if attempt < retries - 1:
+                time.sleep(delay)
+            else:
+                print(f"Warning: skipping locked auxiliary file {path.name}: {exc}")
+                return False
+        except FileNotFoundError:
+            return False
+    return False
+
+
 def clean_latex_aux_files(tex_file: Path) -> int:
     """Remove intermediate LaTeX build files for `tex_file` and return count removed."""
     removed = 0
     for ext in LATEX_AUX_EXTENSIONS:
         aux_path = tex_file.parent / f"{tex_file.stem}{ext}"
-        if aux_path.exists():
-            aux_path.unlink()
+        if aux_path.exists() and _unlink_with_retry(aux_path):
             removed += 1
     return removed
 
