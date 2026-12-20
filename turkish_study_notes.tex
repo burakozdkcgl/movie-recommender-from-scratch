@@ -536,4 +536,41 @@ Elimizde \textit{Matrix} ve \textit{Interstellar} diye iki film, bir de iki izle
 \end{tabular}
 \end{table}
 
+\newpage
+\subsection{Deney S2: Item-Based kNN'de Kaç Benzer Filme Bakmalıyız? (\texorpdfstring{$k$}{k})}
+H3'te \textit{``kaç tane benzer arkadaşa sormalıyız?''} diye bakmıştık; burada da aynısını filmler için soruyoruz: \textit{``Ali'nin Inception filmine kaç vereceğini tahmin ederken, Ali'nin daha önce izlediği en benzer kaç tane filme ($k$) bakmalıyız?''}
+
+Makalenin iddiası şudur: \textit{``Yaklaşık $k = 30$'a kadar \textbf{tahmin hatası (MAE) düşer}, ondan sonra neredeyse sabit kalır.''}
+
+\begin{examplebox}[Örnek: Ali'nin İzlediği 100 Film]
+Ali şimdiye kadar $100$ film izlemiş olsun. Bunların $20$--$30$ tanesi \textit{Inception} ile aynı kafada bilim kurgu / gerilim filmleri (\textit{Interstellar}, \textit{Shutter Island}, \textit{Memento} gibi); geri kalan $70$ tanesi ise alakasız filmler (\textit{Shrek}, romantik komediler vs.).
+\begin{itemize}
+    \item \textbf{Çok az filme bakarsan ($k = 10$):} Sadece en benzer $10$ filme bakarız; o filmlerden birine Ali tesadüfen düşük puan verdiyse tahmin biraz şaşar (\textit{MAE: \textbf{0.7317}}).
+    \item \textbf{Tam kararında ($k = 20$--$30$):} Ali'nin gerçekten \textit{Inception} ile alakalı filmlerini yakalarız ve en düşük hatayı alırız (\textbf{$k=20$'de \textbf{0.7286}}, $k=30$'da $0.7302$).
+    \item \textbf{Çok fazla filme bakarsan ($k = 100$--$200$):} Sistem \textit{``bana $200$ tane benzer film getir''} deyince, alakalı filmler biter ve Ali'nin izlediği alakasız filmleri de hesaba katmaya başlar; bu da tahmine gürültü sokar (\textit{MAE \textbf{0.7390}'a yükselir}).
+\end{itemize}
+\textit{(Not: Coverage her $k$ değerinde aynı kalır: \textbf{\%99.82}. Çünkü önemli olan en az $1$ benzer film bulabilmek; sayıyı artırmak kapsama oranını değiştirmez.)}
+\end{examplebox}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{cccc}
+\toprule
+\rowcolor{darkcharcoal}
+\thdr{Komşu Film Sayısı ($k$)} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
+\midrule
+10 & 0.7317 & 0.9424 & \%99.82 \\
+\rowcolor{accentsoft}
+\textbf{20 (En İyi)} & \textbf{0.7286} & \textbf{0.9341} & \textbf{\%99.82} \\
+30 & 0.7302 & 0.9345 & \%99.82 \\
+50 & 0.7336 & 0.9366 & \%99.82 \\
+100 & 0.7378 & 0.9400 & \%99.82 \\
+200 & 0.7390 & 0.9411 & \%99.82 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{S2'nin Özeti:} Makale $k \approx 30$'dan sonra hatanın sabitleneceğini söyler; bizim verimizde de $k = 20$--$30$ civarında en düşük hataya ulaşılır, sonrasında ise alakasız filmlerin gürültüsü yüzünden hata hafifçe geri artar ($0.7286 \rightarrow 0.7390$).
+
 \end{document}
