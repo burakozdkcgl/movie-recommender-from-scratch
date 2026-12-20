@@ -1,9 +1,9 @@
-\documentclass[10pt,a4paper]{article}
+\documentclass[10.5pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[turkish,shorthands=:!]{babel}
 \usepackage{lmodern}
-\usepackage[top=1.75cm,bottom=1.55cm,left=1.5cm,right=1.5cm,headheight=18pt,headsep=0.55cm]{geometry}
+\usepackage[top=2.0cm,bottom=2.0cm,left=2.0cm,right=2.0cm,headheight=19pt,headsep=0.6cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
@@ -18,91 +18,99 @@
 \usepackage{lastpage}
 \usepackage{hyperref}
 
-% --- CHARCOAL & TERRACOTTA EDITORIAL PALETTE (report.tex ile aynı) ---
-\definecolor{darkcharcoal}{HTML}{18181B}
-\definecolor{slategray}{HTML}{3F3F46}
-\definecolor{midgray}{HTML}{71717A}
-\definecolor{lightgraybg}{HTML}{F4F4F5}
-\definecolor{bodytext}{HTML}{18181B}
-\definecolor{accent}{HTML}{C2410C}
-\definecolor{accentlight}{HTML}{EA580C}
-\definecolor{accentsoft}{HTML}{FFF7ED}
-\definecolor{rulegray}{HTML}{D4D4D8}
+% --- ORMAN YEŞİLİ & KREM PALETİ (Forest Emerald & Warm Ivory) ---
+\definecolor{navy}{HTML}{1B4332}
+\definecolor{skyaccent}{HTML}{2D6A4F}
+\definecolor{tealaccent}{HTML}{2D6A4F}
+\definecolor{bodytext}{HTML}{1C1917}
+\definecolor{mutedtext}{HTML}{57534E}
+\definecolor{softbg}{HTML}{F7F5F0}
+\definecolor{skysoft}{HTML}{F0F7F4}
+\definecolor{skyborder}{HTML}{74C69D}
+\definecolor{tablehead}{HTML}{E6EDE8}
+\definecolor{rulelight}{HTML}{D6D3CD}
 
 \color{bodytext}
 
-% --- TYPOGRAPHY & SPACING ---
-\setlength{\parskip}{4pt}
+% --- TİPOGRAFİ & BOŞLUKLAR ---
+\setlength{\parskip}{5pt}
 \setlength{\parindent}{0pt}
+\linespread{1.08}
 
 \setlist[itemize]{leftmargin=1.4em,noitemsep,topsep=3pt}
-\setlist[enumerate]{leftmargin=1.5em,noitemsep,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=3pt,topsep=4pt}
 
-% --- HYPERLINKS ---
+% --- LİNKLER ---
 \hypersetup{
     colorlinks=true,
-    linkcolor=accent,
-    urlcolor=accent,
-    citecolor=accent,
+    linkcolor=navy,
+    urlcolor=skyaccent,
+    citecolor=navy,
     pdftitle={MovieLens-100K Tavsiye Sistemi - Türkçe Çalışma Notları}
 }
 
-% --- HEADERS & FOOTERS ---
+% --- ÜST BİLGİ ---
 \pagestyle{fancy}
 \fancyhf{}
-\fancyheadoffset[R]{0.55cm}
-\fancyhead[L]{\scriptsize\color{midgray}MovieLens-100K Tavsiye Sistemi \textbullet\ Türkçe Çalışma Notları}
-\fancyhead[R]{\small\bfseries\color{darkcharcoal}\thepage/\pageref*{LastPage}}
-\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\color{mutedtext}MovieLens-100K Tavsiye Sistemi \textbullet\ Çalışma Notları}
+\fancyhead[R]{\footnotesize\bfseries\color{navy}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulelight}\leaders\hrule height \headrulewidth\hfill}}
 \renewcommand{\footrulewidth}{0pt}
 
-% --- SECTION & SUBSECTION STYLING (SHARP CORNERS) ---
+% --- BÖLÜM BAŞLIKLARI (TEMİZ VE FERAH) ---
 \titleformat{\section}
-  {\large\bfseries\color{darkcharcoal}}
-  {\colorbox{darkcharcoal}{\color{white}\bfseries\thesection}}
-  {0.6em}
-  {}
-  [\vspace{1.5pt}{\color{accent}\titlerule[1.2pt]}]
-
-\titleformat{\subsection}
-  {\normalsize\bfseries\color{accent}}
-  {\color{darkcharcoal}\thesubsection}
+  {\large\bfseries\color{navy}}
+  {\thesection.}
   {0.5em}
   {}
+  [\vspace{2pt}{\color{rulelight}\titlerule[0.8pt]}]
 
-\titlespacing*{\section}{0pt}{11pt}{5pt}
-\titlespacing*{\subsection}{0pt}{8pt}{3pt}
-\preto{\section}{\needspace{7\baselineskip}}
-\preto{\subsection}{\needspace{5\baselineskip}}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\preto{\section}{\Needspace{8\baselineskip}}
 
-% --- BOOKTABS + COLORTBL SEAMLESS TABLES ---
+% Her deney için bağımsız, 6.9 gibi alt numarası olmayan üst düzey bölüm komutu
+\newcommand{\expsection}[2]{%
+    \par\Needspace{10\baselineskip}%
+    \vspace{10pt}%
+    \phantomsection%
+    \addcontentsline{toc}{section}{#1: #2}%
+    {\noindent\colorbox{navy}{\color{white}\small\bfseries\ #1\ }\hspace{0.5em}{\large\bfseries\color{navy}#2}\par\vspace{2pt}{\color{skyborder}\hrule height 1pt}\vspace{5pt}}%
+}
+
+% Alt başlık (numarasız, temiz)
+\newcommand{\subhead}[1]{%
+    \needspace{4\baselineskip}%
+    \vspace{5pt}%
+    {\noindent\normalsize\bfseries\color{tealaccent}#1}\par\vspace{2pt}%
+}
+
+% --- TABLO AYARLARI ---
 \setlength{\aboverulesep}{0pt}
 \setlength{\belowrulesep}{0pt}
+\newcommand{\thdr}[1]{\color{navy}\textbf{#1}}
 
-% --- CUSTOM BOXES (STRICTLY SHARP CORNERS) ---
-\newtcolorbox{bannerbox}{
+% --- KÖŞELİ KUTULAR (STRICTLY SHARP CORNERS) ---
+\newtcolorbox{titlecard}{
     sharp corners,
-    colback=darkcharcoal,
-    colframe=accent,
-    boxrule=0pt,
+    colback=softbg,
+    colframe=navy,
+    boxrule=0.6pt,
     leftrule=4pt,
-    rightrule=0pt,
-    toprule=0pt,
-    bottomrule=1.5pt,
-    top=8pt,
-    bottom=8pt,
-    left=12pt,
-    right=12pt
+    top=10pt,
+    bottom=10pt,
+    left=14pt,
+    right=14pt
 }
 
 \newtcolorbox{conclusionbox}[1][]{
     sharp corners,
-    colback=lightgraybg,
-    colframe=accent,
-    boxrule=0pt,
+    colback=softbg,
+    colframe=navy,
+    boxrule=0.4pt,
     leftrule=3pt,
-    top=6pt,
-    bottom=6pt,
+    top=7pt,
+    bottom=7pt,
     left=10pt,
     right=10pt,
     fontupper=\small,
@@ -111,32 +119,28 @@
 
 \newtcolorbox{examplebox}[1][Örnek]{
     sharp corners,
-    colback=accentsoft,
-    colframe=accentlight,
-    boxrule=0pt,
+    colback=skysoft,
+    colframe=tealaccent,
+    boxrule=0.5pt,
     leftrule=3pt,
-    top=6pt,
-    bottom=6pt,
+    top=7pt,
+    bottom=7pt,
     left=10pt,
     right=10pt,
     fontupper=\small,
-    title={\textbf{\color{accent}#1}},
+    title={\textbf{\color{navy}#1}},
     attach title to upper={\par\vspace{2pt}}
 }
 
-\newcommand{\thdr}[1]{\color{white}\textbf{#1}}
-
 \begin{document}
 
-% --- TITLE BANNER ---
-\begin{bannerbox}
-    {\scriptsize\bfseries\color{white}DATA ACQUISITION AND PROCESSING \quad\textbullet\quad ÇALIŞMA NOTLARI}\\[4pt]
-    {\Large\bfseries\color{white} MovieLens-100K Tavsiye Sistemi: Adım Adım Anlatım}\\[5pt]
-    {\small\color{lightgraybg} Herlocker et al.\ (SIGIR 1999) \& Sarwar et al.\ (WWW 2001) \quad\textbullet\quad Sade ve Örnekli Rehber}
-\end{bannerbox}
+% --- BAŞLIK KARTI ---
+\begin{titlecard}
+    {\scriptsize\bfseries\color{tealaccent}DATA ACQUISITION AND PROCESSING \quad\textbullet\quad TÜRKÇE ÇALIŞMA NOTLARI}\\[4pt]
+    {\LARGE\bfseries\color{navy} MovieLens-100K Tavsiye Sistemi}\\[4pt]
+    {\small\color{mutedtext} Herlocker et al.\ (SIGIR 1999) \& Sarwar et al.\ (WWW 2001) \quad\textbullet\quad Sade ve Örnekli Rehber}
+\end{titlecard}
 
-\vspace{2pt}
-{\color{accent}\hrule height 0.8pt}
 \vspace{4pt}
 
 % ============================================================================
@@ -184,21 +188,21 @@ Bunu bir \textbf{çıta} gibi düşün. Kuracağımız akıllı tavsiye sistemle
 
 \noindent\textbf{Örnek Soru:} \textit{Ali, ``Baba'' (The Godfather) filmine kaç yıldız verir?}
 
-\subsection{1. Global Mean (Genel Ortalama)}
+\subhead{Global Mean (Genel Ortalama)}
 En tembel tahmin yöntemidir. Kimin sorduğuna ve hangi filmi sorduğuna \textbf{hiç bakmaz}.
 \begin{itemize}
     \item Sistemdeki tüm eğitim puanlarının genel ortalaması yaklaşık \textbf{3.53}'tür.
     \item Ali'ye de, Ayşe'ye de; \textit{Baba} filmine de, kötü bir filme de hep \textbf{3.53} der.
 \end{itemize}
 
-\subsection{2. Item Mean (Filmin Ortalaması)}
+\subhead{Item Mean (Filmin Ortalaması)}
 Biraz daha akıllanır: \textit{``Ali'yi boşver, diğer insanlar 'Baba' filmine kaç vermiş?''} diye bakar.
 \begin{itemize}
     \item Mesela herkes \textit{Baba} filmine ortalama \textbf{4.6} vermiş olsun. O zaman Ali'ye de \textbf{4.6} tahmin eder. (Eğer filmi eğitim setinde kimse izlememişse yine genel ortalama olan $3.53$'e döner.)
     \item \textbf{Eksiği:} Ali normalde çok zor beğenen, her şeye $2$ veya $3$ veren huysuz bir izleyici olabilir. Bu yöntem Ali'nin huyunu hesaba katmaz.
 \end{itemize}
 
-\subsection{3. Bias-from-Mean (Ortalamadan Sapma) --- En Akıllı Baseline}
+\subhead{Bias-from-Mean (Ortalamadan Sapma) --- En Akıllı Baseline}
 İki şeyi birleştirir: \textbf{Ali'nin puanlama huyu} + \textbf{Filmin kalitesi}.
 
 \begin{examplebox}[Örnek: Bias-from-Mean Hesabı]
@@ -218,7 +222,7 @@ Bu yöntem hala \textit{``Ali aksiyon sever mi, Ayşe ile zevki benziyor mu?''} 
 
 Artık herkes için aynı tahmini yapmak yerine, \textbf{senin zevkine özel} tahmin üreten iki ana motora geçiyoruz.
 
-\subsection{1. Yöntem: User-Based kNN (Herlocker et al., 1999)}
+\subhead{User-Based kNN (Herlocker et al., 1999)}
 \textbf{Mantık:} \textit{``Bana senin gibi olan arkadaşlarını bul, onların fikrini sorayım.''}
 
 Diyelim ki \textbf{Ali}, \textit{Inception} filmini henüz izlemedi ve kaç puan vereceğini merak ediyoruz:
@@ -235,7 +239,7 @@ Diyelim ki \textbf{Ali}, \textit{Inception} filmini henüz izlemedi ve kaç puan
     \end{itemize}
 \end{enumerate}
 
-\subsection{2. Yöntem: Item-Based kNN (Sarwar et al., 2001)}
+\subhead{Item-Based kNN (Sarwar et al., 2001)}
 \textbf{Mantık:} \textit{``İnsanları boşver; senin daha önce sevdiğin \textbf{filmlere} benzeyen filmlere bakalım.''}
 
 Yine \textbf{Ali} ve \textit{Inception} örneğinden gidelim:
@@ -249,41 +253,39 @@ Yine \textbf{Ali} ve \textit{Inception} örneğinden gidelim:
     \item \textbf{Ağırlıklı Tahmin Yap:} \textit{Inception}'a en çok benzeyen $k$ filmi (varsayılan $30$) seçer ve Ali'nin o filmlere verdiği puanların ağırlıklı ortalamasını alır. \textit{Interstellar} ($5$ puan) çok benzediği için tahmini yukarı çeker, \textit{Shrek} ($3$ puan) az benzediği için etkisi az olur $\rightarrow$ Ali'ye \textbf{4.6} gibi bir tahmin çıkar.
 \end{enumerate}
 
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.35}
-\begin{tabular}{p{2.9cm}p{6.2cm}p{6.2cm}}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{2.9cm}p{6.0cm}p{6.0cm}}
 \toprule
-\rowcolor{darkcharcoal}
+\rowcolor{tablehead}
 \thdr{Karşılaştırma} & \thdr{User-Based kNN} & \thdr{Item-Based kNN} \\
 \midrule
 \textbf{Sorduğu Soru} & \textit{``Seninle zevki tutan insanlar bu filme ne demiş?''} & \textit{``Senin sevdiğin diğer filmler bu filme ne kadar benziyor?''} \\
 \textbf{Ölçeklenebilirlik} & Kullanıcı sayısı milyonlara çıkınca herkesi kıyaslamak yavaşlar; insan zevki zamanla değişebilir. & Film sayısı genelde daha azdır ve iki film arasındaki benzerlik kolay değişmez. Amazon/Netflix pratikte bunu çok sever. \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
-\newpage
 % ============================================================================
 \section{Başarı Nasıl Ölçülür?}
 % ============================================================================
 
 Elimizde tahmin yapan modeller var; \textit{``Hangisi daha iyi?''} sorusunu gizlenen \%20'lik test verisi üzerinde 3 metrikle cevaplarız:
 
-\subsection{1. MAE (Ortalama Mutlak Hata)}
+\subhead{MAE (Ortalama Mutlak Hata)}
 En anlaşılır metriktir: \textit{``Model ortalama kaç yıldız yanılıyor?''} (Ne kadar \textbf{düşükse} o kadar iyi.)
 \begin{itemize}
     \item \textbf{Örnek:} Testte 2 film olsun. \textit{Matrix}: gerçek \textbf{5}, tahmin \textbf{4} (hata $= 1$). \textit{Titanic}: gerçek \textbf{3}, tahmin \textbf{3.5} (hata $= 0.5$).
     \item $\text{MAE} = (1 + 0.5) / 2 = \mathbf{0.75}$ yıldız yanılma.
 \end{itemize}
 
-\subsection{2. RMSE (Kök Ortalama Kare Hata)}
+\subhead{RMSE (Kök Ortalama Kare Hata)}
 MAE'ye benzer ama \textbf{büyük hataları daha ağır cezalandırır} (hataların karesini alır).
 \begin{itemize}
     \item \textbf{Neden lazım?} Bir model 2 filmde de \textbf{1 yıldız} yanılsın; diğer model 1 filmde \textbf{0}, ötekinde \textbf{2 yıldız} yanılsın. İkisinin de MAE'si $1.0$ çıkar. Ama kullanıcıya $5$ vereceği filme $3$ demek çok kötü bir deneyimdir. RMSE işte bu büyük sıçramaları yakalayıp cezalandırır.
 \end{itemize}
 
-\subsection{3. Coverage (Kapsama Oranı --- \%)}
+\subhead{Coverage (Kapsama Oranı --- \%)}
 \textit{``Model, testteki soruların yüzde kaçına cevap verebildi?''}
 \begin{itemize}
     \item Bazen model bir film için hiç komşu bulamaz ve tahmin üretemez (\texttt{NaN} döner).
@@ -296,10 +298,10 @@ MAE'ye benzer ama \textbf{büyük hataları daha ağır cezalandırır} (hatalar
 \end{conclusionbox}
 
 % ============================================================================
-\section{Kontrollü Deneyler}
+% DENEYLER (HER BİRİ BAĞIMSIZ BÖLÜM)
 % ============================================================================
 
-\subsection{Deney H1: User-Based kNN'de En İyi Benzerlik Formülü}
+\expsection{H1}{User-Based kNN'de En İyi Benzerlik Formülü}
 Bu bir \textbf{kontrollü deneydir}: Modelin diğer tüm ayarlarını sabit tutarız ($k=30$, $n/50$ düzeltmesi açık, ortalamadan sapma normalizasyonu), yalnızca \textit{``İki kullanıcı birbirine ne kadar benziyor?''} formülünü değiştiririz.
 
 \begin{examplebox}[Örnek: Ali ve Veli'nin Ölçek Farkı]
@@ -316,26 +318,25 @@ Ali ve Veli 3 aynı filmi izlemiş olsun:
 \end{itemize}
 \end{examplebox}
 
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.35}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{lccc}
 \toprule
-\rowcolor{darkcharcoal}
-\thdr{Benzerlik Formülü (\texttt{H1\_user\_similarity.csv})} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
+\rowcolor{tablehead}
+\thdr{Benzerlik Formülü} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
 \midrule
-\rowcolor{accentsoft}
+\rowcolor{skysoft}
 \textbf{Pearson (Kazanan)} & \textbf{0.7290} & \textbf{0.9365} & \%99.82 \\
 Spearman & 0.7331 & 0.9424 & \%99.82 \\
 Raw Cosine & 0.7397 & 0.9503 & \%99.82 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
 \noindent\textbf{Çıkarım:} Makale \textit{``Spearman ile Pearson neredeyse başa baş, diğerleri daha kötü''} der. Bizim verimizde de Pearson (\textbf{0.7290}) ve Spearman (\textbf{0.7331}) birbirine çok yakın olup, ikisi de Raw Cosine'dan (\textbf{0.7397}) daha iyidir; çünkü Pearson/Spearman kullanıcıların cimri/bonkör puanlama ölçeği farkını dengeler.
 
-\newpage
-\subsection{Deney H2: ``Az Ortak Film'' Tuzağı --- Significance Weighting (\texorpdfstring{$n/50$}{n/50})}
+% ----------------------------------------------------------------------------
+\expsection{H2}{``Az Ortak Film'' Tuzağı --- Significance Weighting ($n/50$)}
 \textbf{Soru:} \textit{``İki kullanıcı sadece 2--3 ortak film izlemişse, aralarındaki benzerliğe ne kadar güvenmeliyiz?''}
 
 \begin{examplebox}[Örnek: Mehmet vs.\ Ayşe]
@@ -351,30 +352,29 @@ Normalde sistem $1.0 > 0.85$ deyip Mehmet'e daha çok güvenir. Oysa 2 film tesa
 \end{itemize}
 \end{examplebox}
 
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.35}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{lccc}
 \toprule
-\rowcolor{darkcharcoal}
+\rowcolor{tablehead}
 \thdr{Benzerlik} & \thdr{Düzeltmesiz (\texttt{None})} & \thdr{$n/50$ Düzeltmeli} & \thdr{Değişim} \\
 \midrule
-\rowcolor{accentsoft}
+\rowcolor{skysoft}
 \textbf{Pearson} & 0.7474 & \textbf{0.7290} & Çok ciddi iyileşme \\
-\rowcolor{accentsoft}
+\rowcolor{skysoft}
 \textbf{Spearman} & 0.7542 & \textbf{0.7331} & Çok ciddi iyileşme \\
 Raw Cosine & 0.7365 & 0.7397 & Hafifçe kötüleşti \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
 \noindent\textbf{Çıkarım:} Pearson ve Spearman az ortak filmde kolayca $1.0$ veya $-1.0$ çıkabildiği için $n/50$ düzeltmesi onları bu tuzaktan kurtarır (Pearson'da $0.0184$, Spearman'da $0.0211$ MAE kazancı). Makalenin söylediği gibi, \textbf{bu düzeltmenin sağladığı kazanç, hangi benzerlik formülünü seçtiğinden ($0.0107$ fark) bile büyüktür.} Raw Cosine ise aynı sorunu yaşamadığı için ekstra cezalandırılmak ona fayda sağlamaz.
 
-\newpage
-\subsection{Deney H3: Kaç Komşuya Sormalıyız ve Nasıl Seçmeliyiz?}
+% ----------------------------------------------------------------------------
+\expsection{H3}{Kaç Komşuya Sormalıyız ve Nasıl Seçmeliyiz?}
 \textbf{Soru:} \textit{``Bir film hakkında fikir alırken, kaç kişiye sormak en doğrusudur? Herkese mi, sadece en yakınlara mı, yoksa bir baraj (eşik) mı koymalıyız?''}
 
-Projede \textbf{2 farklı komşu seçme yöntemi} test edilir (\texttt{H3\_best\_n.csv} ve \texttt{H3\_threshold.csv}):
+Projede \textbf{2 farklı komşu seçme yöntemi} test edilir:
 
 \begin{examplebox}[1. Yöntem: \texttt{best-n} (``En Benzer $k$ Kişiyi Seç'')]
 Bunu bir konuda \textbf{arkadaşlarına danışmak} gibi düşünebilirsin:
@@ -395,17 +395,16 @@ Burada sayı sınırı koymak yerine \textit{``Ben sadece benzerliği $|w| > \ta
 \end{itemize}
 \end{examplebox}
 
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{llccc}
 \toprule
-\rowcolor{darkcharcoal}
+\rowcolor{tablehead}
 \thdr{Strateji} & \thdr{Parametre} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
 \midrule
 \texttt{best-n} & $k = 5$ & 0.7619 & 0.9839 & \%99.82 \\
 \texttt{best-n} & $k = 20$ & 0.7296 & 0.9390 & \%99.82 \\
-\rowcolor{accentsoft}
+\rowcolor{skysoft}
 \texttt{best-n} & \textbf{$k = 30$ (Kazanan)} & \textbf{0.7290} & \textbf{0.9365} & \textbf{\%99.82} \\
 \texttt{best-n} & $k = 50$ & 0.7301 & 0.9363 & \%99.82 \\
 \texttt{best-n} & \texttt{All} & 0.7378 & 0.9404 & \%99.82 \\
@@ -415,12 +414,12 @@ Burada sayı sınırı koymak yerine \textit{``Ben sadece benzerliği $|w| > \ta
 \texttt{threshold} & $|w| > 0.5$ & 0.7802 & 1.0144 & \%34.14 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
 \noindent\textbf{H3'ün Özeti:} Yüksek bir benzerlik barajı (\texttt{threshold}) koymak modeli kör ve sessiz bırakır (Coverage hızla çöker). \texttt{best-n} ($k=30$) ise hem neredeyse tüm filmlere cevap verir (\textbf{\%99.82} Coverage), hem de en düşük hatayı (\textbf{0.7290} MAE) yakalar.
 
-\newpage
-\subsection{Deney H4: Komşuların Puanlarını Nasıl Dengelemeliyiz?}
+% ----------------------------------------------------------------------------
+\expsection{H4}{Komşuların Puanlarını Nasıl Dengelemeliyiz?}
 \textbf{Soru:} \textit{``En iyi 30 komşumuzu bulduk. Peki onların verdiği puanları direkt ortalamaya mı sokmalıyız, yoksa herkesin 'puan verme huyunu' düzeltip mi hesaplamalıyız?''}
 
 \begin{examplebox}[Senaryo: Ali ve 3 Arkadaşı]
@@ -443,26 +442,25 @@ Tahmin yapacağımız \textbf{Ali}'nin ortalaması \textbf{3.0} olsun. Filmi izl
     Z-Score, ikisinin $+0.5$ olan farkını kendi bu genişlik sayısına böler: Eda için $\frac{0.5}{0.5} = \mathbf{+1.0}$ (\textit{``Eda normalde hiç uçmaz, demek ki bu filmi çok sevmiş!''}), Can için $\frac{0.5}{2.0} = \mathbf{+0.25}$ (\textit{``Can normalde 5'leri havada uçurur, 3.5 onun için sıradan.''}). Sonra çıkan sonucu Ali'nin kendi puan genişliğine göre tekrar ayarlayıp Ali'nin ortalamasına ekler (\textit{MAE: \textbf{0.7251}}, \textit{RMSE: \textbf{0.9338}} --- en iyi sonuç!).
 \end{enumerate}
 
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{lccc}
 \toprule
-\rowcolor{darkcharcoal}
-\thdr{Normalizasyon Yöntemi (\texttt{H4\_normalization.csv})} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
+\rowcolor{tablehead}
+\thdr{Normalizasyon Yöntemi} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
 \midrule
 \texttt{None (Weighted Avg)} & 1.0500 & 1.3701 & \%99.82 \\
 \texttt{Deviation-from-Mean} & 0.7290 & 0.9365 & \%99.82 \\
-\rowcolor{accentsoft}
+\rowcolor{skysoft}
 \textbf{\texttt{Z-Score} (Kazanan)} & \textbf{0.7251} & \textbf{0.9338} & \textbf{\%99.82} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
 \noindent\textbf{H4'ün Özeti:} Kullanıcıların puanlama ortalamasını hesaba katmamak (\texttt{None}) modeli tamamen bozar. Makalenin bulgusuyla birebir uyumlu şekilde, \texttt{Deviation-from-Mean} devasa bir sıçrama sağlar ($1.0500 \rightarrow 0.7290$); kişilerin puan verme genişliğini de eşitleyen \texttt{Z-Score} ise üzerine küçük ama tutarlı bir iyileştirme ekler ($0.7251$).
 
-\newpage
-\subsection{Deney H5: Kişiselleştirme Olmadan Ne Kadar İlerleyebiliriz? (Baselines)}
+% ----------------------------------------------------------------------------
+\expsection{H5}{Kişiselleştirme Olmadan Ne Kadar İlerleyebiliriz? (Baselines)}
 \textbf{Soru:} \textit{``Hiç 'senin gibi arkadaş bulma' işine girmeden, sadece 3 basit (kişiselleştirilmemiş) yöntemi yarıştırırsak hangisi kazanır?''}
 
 Makalenin iddiası şudur: \textit{``\textbf{Bias-from-Mean}, sadece filmin ortalamasına bakan \textbf{Item Mean}'i açık ara yener.''}
@@ -473,26 +471,25 @@ Makalenin iddiası şudur: \textit{``\textbf{Bias-from-Mean}, sadece filmin orta
     \item \textbf{\texttt{Bias-from-Mean} (MAE: 0.7576 --- Kazanan):} Kullanıcının kendi ortalamasını alır, üstüne filmin diğer kullanıcılarda yarattığı sapmayı ekler.
 \end{enumerate}
 
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{lccc}
 \toprule
-\rowcolor{darkcharcoal}
+\rowcolor{tablehead}
 \thdr{Baseline Yöntemi} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
 \midrule
 \texttt{Global Mean} & 0.9494 & 1.1319 & \%100.00 \\
 \texttt{Item Mean} & 0.8178 & 1.0256 & \%100.00 \\
-\rowcolor{accentsoft}
+\rowcolor{skysoft}
 \textbf{\texttt{Bias-from-Mean} (Kazanan)} & \textbf{0.7576} & \textbf{0.9628} & \textbf{\%100.00} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
 \noindent\textbf{H5'in Özeti:} Sadece kullanıcının kendi puanlama huyunu (ortalamasını) hesaba katmak bile hatayı $0.8178$'den \textbf{0.7576}'ya düşürür; yani makalenin iddiası birebir doğrulanır. (Ayrıca kNN modellerimiz de $0.7251$--$0.7290$ MAE ile bu güçlü çıtanın altında kalarak kişiselleştirmenin gerçekten işe yaradığını kanıtlar.)
 
-\newpage
-\subsection{Deney S1: İki Filmin Benzerliğini En İyi Nasıl Ölçeriz? (Sarwar et al., 2001)}
+% ----------------------------------------------------------------------------
+\expsection{S1}{İki Filmin Benzerliğini En İyi Nasıl Ölçeriz? (Sarwar et al., 2001)}
 Artık kullanıcıları değil \textbf{filmleri} kıyaslıyoruz: \textit{``Inception'ı sevenler Interstellar'ı da seviyor mu?''} Bunu yapabilmek için iki filmin birbirine ne kadar benzediğini ölçen bir \textbf{benzerlik formülüne} ihtiyacımız var. Makalenin iddiası net: \textbf{Adjusted Cosine açık ara en iyisidir.}
 
 \begin{conclusionbox}
@@ -520,24 +517,23 @@ Elimizde \textit{Matrix} ve \textit{Interstellar} diye iki film, bir de iki izle
 
 \noindent\textbf{Tahmin nasıl yapılır?} Benzerlikler bulunduktan sonra sadece pozitif benzerlikler tutulur ve kullanıcının izlediği en benzer $k$ filmin ağırlıklı ortalaması alınır.
 
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{lccc}
 \toprule
-\rowcolor{darkcharcoal}
+\rowcolor{tablehead}
 \thdr{Film Benzerlik Formülü} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
 \midrule
-\rowcolor{accentsoft}
+\rowcolor{skysoft}
 \textbf{\texttt{Adjusted Cosine} (Kazanan)} & \textbf{0.7302} & \textbf{0.9345} & \textbf{\%99.82} \\
 \texttt{Pure Cosine} & 0.7701 & 0.9847 & \%99.82 \\
 \texttt{Pearson (Co-rated)} & 0.8389 & 1.0467 & \%99.51 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
-\newpage
-\subsection{Deney S2: Item-Based kNN'de Kaç Benzer Filme Bakmalıyız? (\texorpdfstring{$k$}{k})}
+% ----------------------------------------------------------------------------
+\expsection{S2}{Item-Based kNN'de Kaç Benzer Filme Bakmalıyız? ($k$)}
 H3'te \textit{``kaç tane benzer arkadaşa sormalıyız?''} diye bakmıştık; burada da aynısını filmler için soruyoruz: \textit{``Ali'nin Inception filmine kaç vereceğini tahmin ederken, Ali'nin daha önce izlediği en benzer kaç tane filme ($k$) bakmalıyız?''}
 
 Makalenin iddiası şudur: \textit{``Yaklaşık $k = 30$'a kadar \textbf{tahmin hatası (MAE) düşer}, ondan sonra neredeyse sabit kalır.''}
@@ -552,16 +548,15 @@ Ali şimdiye kadar $100$ film izlemiş olsun. Bunların $20$--$30$ tanesi \texti
 \textit{(Not: Coverage her $k$ değerinde aynı kalır: \textbf{\%99.82}. Çünkü önemli olan en az $1$ benzer film bulabilmek; sayıyı artırmak kapsama oranını değiştirmez.)}
 \end{examplebox}
 
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{cccc}
 \toprule
-\rowcolor{darkcharcoal}
+\rowcolor{tablehead}
 \thdr{Komşu Film Sayısı ($k$)} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
 \midrule
 10 & 0.7317 & 0.9424 & \%99.82 \\
-\rowcolor{accentsoft}
+\rowcolor{skysoft}
 \textbf{20 (En İyi)} & \textbf{0.7286} & \textbf{0.9341} & \textbf{\%99.82} \\
 30 & 0.7302 & 0.9345 & \%99.82 \\
 50 & 0.7336 & 0.9366 & \%99.82 \\
@@ -569,12 +564,12 @@ Ali şimdiye kadar $100$ film izlemiş olsun. Bunların $20$--$30$ tanesi \texti
 200 & 0.7390 & 0.9411 & \%99.82 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
 \noindent\textbf{S2'nin Özeti:} Makale $k \approx 30$'dan sonra hatanın sabitleneceğini söyler; bizim verimizde de $k = 20$--$30$ civarında en düşük hataya ulaşılır, sonrasında ise alakasız filmlerin gürültüsü yüzünden hata hafifçe geri artar ($0.7286 \rightarrow 0.7390$).
 
-\newpage
-\subsection{Deney S3: Veri Azken mi Çokken mi? (Item-Based vs.\ User-Based)}
+% ----------------------------------------------------------------------------
+\expsection{S3}{Veri Azken mi Çokken mi? (Item-Based vs.\ User-Based)}
 Bu deney projenin \textbf{en ilginç sürprizini} barındırıyor!
 
 \textbf{Soru:} \textit{``Elimizdeki eğitim verisi çok azken (ör.\ puanların sadece \%20'si varken) ve çokken (\%90'ı varken) hangisi daha az hata yapar: Item-Based mi, User-Based mi?''}
@@ -588,30 +583,29 @@ Ama deneyi koştuğumuzda \textbf{3 önemli gerçek} ortaya çıkıyor:
     \item \textbf{Veri Çok Azken Basit Baseline İkisini de Yener:} Verinin sadece \%20'si veya \%30'u elimizdeyken ortak puanlar çok azaldığı için iki kNN modeli de gürültülü komşular bulur. O noktada kişiselleştirilmemiş \textbf{\texttt{Bias-from-Mean}} ($0.7895$ ve $0.7755$) hem Item-Based'i hem User-Based'i geçer!
 \end{enumerate}
 
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{ccccc}
 \toprule
-\rowcolor{darkcharcoal}
+\rowcolor{tablehead}
 \thdr{Eğitim Oranı ($x$)} & \thdr{Item-Based} & \thdr{User-Based ($n/50$)} & \thdr{User-Based ($n/50$ Yok)} & \thdr{\texttt{Bias-from-Mean}} \\
 \midrule
 0.2 (\%20) & 0.8452 & 0.8402 & 0.8465 & \textbf{0.7895} \\
 0.3 (\%30) & 0.8034 & 0.7944 & 0.8075 & \textbf{0.7755} \\
 0.5 (\%50) & 0.7613 & \textbf{0.7520} & 0.7727 & 0.7640 \\
 0.8 (\%80) & 0.7302 & \textbf{0.7290} & 0.7474 & 0.7576 \\
-\rowcolor{accentsoft}
+\rowcolor{skysoft}
 0.9 (\%90) & \textbf{0.7219} & 0.7231 & 0.7401 & 0.7564 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
 \begin{conclusionbox}
 \textbf{Sunum Notu:} \textit{``Hangi bulgu makaleyle birebir uyuşmadı ve neden?''} sorusuna verilecek en güçlü cevap budur: Item-Based yalnızca $n/50$ ağırlıklandırması kapalıyken her yoğunlukta kazanır; $n/50$ açıldığında User-Based $x \le 0.8$ aralığında öne geçer.
 \end{conclusionbox}
 
-\newpage
-\subsection{Deney S4: Modeli Küçültürsek Ne Olur? (\texorpdfstring{$\text{model\_size} = l$}{model\_size = l})}
+% ----------------------------------------------------------------------------
+\expsection{S4}{Modeli Küçültürsek Ne Olur? ($\text{model\_size} = l$)}
 Normalde Item-Based kNN, $1\,682$ filmin her biri için diğer $1\,681$ filmle olan benzerliğini hafızada tutar. Büyük bir sitede (ör.\ milyonlarca üründe) bu çok yer kaplar. Bu deneyde şu soruyu soruyoruz: \textit{``Her film için tüm diğer filmleri tutmak yerine, sadece en benzer $l$ tane filmi saklasak ($l = 25, 50, 75, 100, 150, 200$) geri kalanını atsak model hala iyi çalışır mı?''}
 
 Makalenin iddiası şudur: \textit{``Küçük bir model bile neredeyse aynı derecede isabetlidir.''}
@@ -625,25 +619,24 @@ Diyelim ki \textit{Inception} filminin yanında sadece en benzer \textbf{25 film
 \textit{(Nitekim Seed 1 analizinde $l=25$ iken $20\,000$ test sorusunun $2\,653$ tanesi cevapsız kalır.)}
 \end{examplebox}
 
-\begin{table}[H]
-\centering
-\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{cccc}
 \toprule
-\rowcolor{darkcharcoal}
+\rowcolor{tablehead}
 \thdr{Saklanan Film Sayısı ($l$)} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage (Kapsama)} \\
 \midrule
 25 & 0.7572 & 1.0087 & \textbf{\%86.65} \textit{(Ciddi kayıp!)} \\
 50 & 0.7480 & 0.9808 & \%94.95 \\
 75 & 0.7414 & 0.9639 & \%97.60 \\
 100 & 0.7383 & 0.9555 & \%98.67 \\
-\rowcolor{accentsoft}
+\rowcolor{skysoft}
 \textbf{150 (Dengeli Nokta)} & \textbf{0.7330} & \textbf{0.9437} & \textbf{\%99.40} \\
 200 & 0.7317 & 0.9392 & \%99.63 \\
 \texttt{All} (Tümü) & 0.7302 & 0.9345 & \%99.82 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
 \noindent\textbf{S4'ün Özeti:} Makale \textit{``küçük model de neredeyse aynı isabeti verir''} derken Coverage kaybını görmezden gelmemek gerekir: $l = 25$ gibi aşırı küçük modellerde hata çok patlamasa bile kapsama oranı \textbf{\%86.65}'e düşer. Pratikte \textbf{$l = 150$} seçmek çok iyi bir dengedir; her film için $1\,681$ komşu yerine sadece $150$ tanesini tutarak büyük bellek tasarrufu sağlanırken \textbf{\%99.40} kapsama ve neredeyse tam model kadar düşük hata (\textbf{0.7330} MAE) elde edilir.
 

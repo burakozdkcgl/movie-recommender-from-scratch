@@ -17,6 +17,7 @@ DEFAULT_TEX_TARGETS = (
     Path("report.tex"),
     Path("presentation.tex"),
     Path("presentation_speaking_guide.tex"),
+    Path("turkish_study_notes.tex"),
 )
 
 LATEX_AUX_EXTENSIONS = (
