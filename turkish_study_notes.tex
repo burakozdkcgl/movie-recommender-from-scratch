@@ -332,6 +332,8 @@ Raw Cosine & 0.7397 & 0.9503 & \%99.82 \\
 \end{tabular}
 \end{table}
 
+\noindent\textbf{Çıkarım:} Makale \textit{``Spearman ile Pearson neredeyse başa baş, diğerleri daha kötü''} der. Bizim verimizde de Pearson (\textbf{0.7290}) ve Spearman (\textbf{0.7331}) birbirine çok yakın olup, ikisi de Raw Cosine'dan (\textbf{0.7397}) daha iyidir; çünkü Pearson/Spearman kullanıcıların cimri/bonkör puanlama ölçeği farkını dengeler.
+
 \newpage
 \subsection{Deney H2: ``Az Ortak Film'' Tuzağı --- Significance Weighting (\texorpdfstring{$n/50$}{n/50})}
 \textbf{Soru:} \textit{``İki kullanıcı sadece 2--3 ortak film izlemişse, aralarındaki benzerliğe ne kadar güvenmeliyiz?''}
@@ -366,7 +368,7 @@ Raw Cosine & 0.7365 & 0.7397 & Hafifçe kötüleşti \\
 \end{tabular}
 \end{table}
 
-\noindent\textbf{Çıkarım:} Pearson ve Spearman az ortak filmde kolayca $1.0$ veya $-1.0$ çıkabildiği için $n/50$ düzeltmesi onları bu tuzaktan kurtarır. Raw Cosine ise aynı sorunu yaşamadığı için ekstra cezalandırılmak ona fayda sağlamaz.
+\noindent\textbf{Çıkarım:} Pearson ve Spearman az ortak filmde kolayca $1.0$ veya $-1.0$ çıkabildiği için $n/50$ düzeltmesi onları bu tuzaktan kurtarır (Pearson'da $0.0184$, Spearman'da $0.0211$ MAE kazancı). Makalenin söylediği gibi, \textbf{bu düzeltmenin sağladığı kazanç, hangi benzerlik formülünü seçtiğinden ($0.0107$ fark) bile büyüktür.} Raw Cosine ise aynı sorunu yaşamadığı için ekstra cezalandırılmak ona fayda sağlamaz.
 
 \newpage
 \subsection{Deney H3: Kaç Komşuya Sormalıyız ve Nasıl Seçmeliyiz?}
@@ -457,6 +459,36 @@ Tahmin yapacağımız \textbf{Ali}'nin ortalaması \textbf{3.0} olsun. Filmi izl
 \end{tabular}
 \end{table}
 
-\noindent\textbf{H4'ün Özeti:} Kullanıcıların puanlama ortalamasını hesaba katmamak (\texttt{None}) modeli tamamen bozar. Ortalamadan sapma (\texttt{Deviation-from-Mean}) büyük bir sıçrama sağlar; üzerine kişilerin puan verme genişliğini de eşitleyen \texttt{Z-Score} ise en düşük hatayı verir.
+\noindent\textbf{H4'ün Özeti:} Kullanıcıların puanlama ortalamasını hesaba katmamak (\texttt{None}) modeli tamamen bozar. Makalenin bulgusuyla birebir uyumlu şekilde, \texttt{Deviation-from-Mean} devasa bir sıçrama sağlar ($1.0500 \rightarrow 0.7290$); kişilerin puan verme genişliğini de eşitleyen \texttt{Z-Score} ise üzerine küçük ama tutarlı bir iyileştirme ekler ($0.7251$).
+
+\newpage
+\subsection{Deney H5: Kişiselleştirme Olmadan Ne Kadar İlerleyebiliriz? (Baselines)}
+\textbf{Soru:} \textit{``Hiç 'senin gibi arkadaş bulma' işine girmeden, sadece 3 basit (kişiselleştirilmemiş) yöntemi yarıştırırsak hangisi kazanır?''}
+
+Makalenin iddiası şudur: \textit{``\textbf{Bias-from-Mean}, sadece filmin ortalamasına bakan \textbf{Item Mean}'i açık ara yener.''}
+
+\begin{enumerate}
+    \item \textbf{\texttt{Global Mean} (MAE: 0.9494):} Herkese ve her filme genel ortalama olan $3.53$'ü söyler.
+    \item \textbf{\texttt{Item Mean} (MAE: 0.8178):} Sadece filmin ortalamasına bakar; kullanıcının cimri mi yoksa bonkör mü puan verdiğini bilmez.
+    \item \textbf{\texttt{Bias-from-Mean} (MAE: 0.7576 --- Kazanan):} Kullanıcının kendi ortalamasını alır, üstüne filmin diğer kullanıcılarda yarattığı sapmayı ekler.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lccc}
+\toprule
+\rowcolor{darkcharcoal}
+\thdr{Baseline Yöntemi} & \thdr{MAE (Hata)} & \thdr{RMSE} & \thdr{Coverage} \\
+\midrule
+\texttt{Global Mean} & 0.9494 & 1.1319 & \%100.00 \\
+\texttt{Item Mean} & 0.8178 & 1.0256 & \%100.00 \\
+\rowcolor{accentsoft}
+\textbf{\texttt{Bias-from-Mean} (Kazanan)} & \textbf{0.7576} & \textbf{0.9628} & \textbf{\%100.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{H5'in Özeti:} Sadece kullanıcının kendi puanlama huyunu (ortalamasını) hesaba katmak bile hatayı $0.8178$'den \textbf{0.7576}'ya düşürür; yani makalenin iddiası birebir doğrulanır. (Ayrıca kNN modellerimiz de $0.7251$--$0.7290$ MAE ile bu güçlü çıtanın altında kalarak kişiselleştirmenin gerçekten işe yaradığını kanıtlar.)
 
 \end{document}
