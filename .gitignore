@@ -10,9 +10,10 @@ data/
 ml-100k/
 *.zip
 
-# Auto-generated experiment outputs (CSVs & charts)
+# Auto-generated experiment & web artifacts
 results/
 figures/
+artifacts/
 
 # Compiled PDFs
 *.pdf

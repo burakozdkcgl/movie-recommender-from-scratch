@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMatch · MovieLens-100K Collaborative Filtering</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- FLOATING GLASS DOCK (No full-width top header) -->
+  <nav class="floating-nav" aria-label="Primary">
+    <button class="tab-btn active" data-view="home" onclick="navigate('home')">Home</button>
+    <button class="tab-btn" data-view="rate" onclick="navigate('rate')">
+      Rate <span class="nav-count" id="nav-rated-badge">0</span>
+    </button>
+    <button class="tab-btn" data-view="recommend" onclick="navigate('recommend')">Picks</button>
+    <button class="tab-btn" data-view="users" onclick="navigate('users')">Users</button>
+    <button class="tab-btn" data-view="bench" onclick="navigate('bench')">Benchmarks</button>
+  </nav>
+
+  <!-- VIEW 1: FULL-BLEED CINEMATIC LANDING -->
+  <section id="view-home" class="hero-page">
+    <div class="hero-backdrop" id="hero-mosaic" aria-hidden="true"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-pill">Herlocker et al. (SIGIR 1999) · Sarwar et al. (WWW 2001)</div>
+      <h1>Discover films you'll love,<br /><span class="gradient-text">explained by math.</span></h1>
+      <p>
+        Rate a few classics from MovieLens-100K. Switch live between Item-Based
+        and User-Based kNN, tune neighborhood size, and inspect the exact
+        mathematical reason behind every recommendation.
+      </p>
+      <div class="hero-actions">
+        <button class="btn hero-primary" onclick="navigate('rate')">Start Picking Films →</button>
+      </div>
+      <div class="hero-metrics">
+        <div><strong>1,682</strong><span>Films</span></div>
+        <div><strong>943</strong><span>Users</span></div>
+        <div><strong>100,000</strong><span>Ratings</span></div>
+        <div><strong>Pure NumPy</strong><span>Zero Black Box</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: STEP 1 — RATE FILMS -->
+  <section id="view-rate" class="page hidden">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <span class="step-kicker">Step 01 · Taste Profile</span>
+          <h2>Pick &amp; rate a few films</h2>
+          <p class="muted-text">Rate at least 3–5 films for sharper predictions.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn subtle" onclick="clearRatings()">Clear All</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="movie-search" placeholder="Search 1,682 films (Star Wars, Fargo, Toy Story)..." oninput="debouncedLoadMovies()" />
+        <select id="movie-genre" onchange="loadMovies()"></select>
+        <select id="movie-sort" onchange="loadMovies()">
+          <option value="popular">Most Popular</option>
+          <option value="top_rated">Highest Rated</option>
+          <option value="title">Title A–Z</option>
+        </select>
+        <span class="muted-text" id="catalog-count">1,682 films</span>
+      </div>
+
+      <div id="movie-grid" class="poster-grid"></div>
+    </div>
+
+    <div class="floating-bar hidden" id="rate-floating-bar">
+      <div class="floating-inner">
+        <div>
+          <strong id="float-count">0 films rated</strong>
+          <span class="muted-text">Ready to compute personalized picks</span>
+        </div>
+        <button class="btn primary" onclick="goToRecommendations()">See Recommendations →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: STEP 2 — RECOMMENDATIONS & ENGINE TUNING -->
+  <section id="view-recommend" class="page hidden">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <span class="step-kicker">Step 02 · Live Inference</span>
+          <h2>Recommended for You</h2>
+          <p class="muted-text">Tune kNN parameters below and watch predictions update in real time.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn subtle" onclick="navigate('rate')">+ Rate More Films</button>
+        </div>
+      </div>
+
+      <div class="taste-strip" id="rec-taste-strip"></div>
+
+      <div class="engine-bar card">
+        <div class="engine-field">
+          <label for="cfg-engine">Algorithm</label>
+          <select id="cfg-engine" onchange="syncEngineControls(); runRecommendIfReady();">
+            <option value="item_knn">Item-Based kNN (Sarwar 2001)</option>
+            <option value="user_knn">User-Based kNN (Herlocker 1999)</option>
+            <option value="bias_from_mean">Bias-from-Mean Baseline</option>
+          </select>
+        </div>
+
+        <div class="engine-field">
+          <label for="cfg-sim">Similarity</label>
+          <select id="cfg-sim" onchange="runRecommendIfReady()">
+            <option value="adjusted_cosine">Adjusted Cosine</option>
+            <option value="cosine">Pure Cosine</option>
+            <option value="pearson">Pearson (Co-rated)</option>
+          </select>
+        </div>
+
+        <div class="engine-field">
+          <div class="field-row">
+            <label for="cfg-k">Neighbors (k)</label>
+            <span class="val-pill" id="lbl-k">30</span>
+          </div>
+          <input type="range" id="cfg-k" min="5" max="150" step="5" value="30"
+            oninput="document.getElementById('lbl-k').textContent=this.value"
+            onchange="runRecommendIfReady()" />
+        </div>
+
+        <div class="engine-field hidden" id="ctrl-user-norm">
+          <label for="cfg-norm">Normalization</label>
+          <select id="cfg-norm" onchange="runRecommendIfReady()">
+            <option value="deviation_from_mean">Deviation-from-Mean</option>
+            <option value="z_score">Z-Score</option>
+            <option value="none">None (Raw Avg)</option>
+          </select>
+        </div>
+
+        <div class="engine-field hidden" id="ctrl-user-sig">
+          <label class="checkbox-row" style="margin-top: 22px;">
+            <input type="checkbox" id="cfg-sig" checked onchange="runRecommendIfReady()" />
+            <span>n/50 Weighting</span>
+          </label>
+        </div>
+
+        <div class="engine-field" id="ctrl-item-extra">
+          <label for="cfg-modelsize">Model Size l (S4)</label>
+          <select id="cfg-modelsize" onchange="runRecommendIfReady()">
+            <option value="">All similarities</option>
+            <option value="200">l = 200</option>
+            <option value="100">l = 100</option>
+            <option value="50">l = 50</option>
+            <option value="25">l = 25</option>
+          </select>
+        </div>
+
+        <div class="engine-field">
+          <label for="cfg-rec-genre">Genre Filter</label>
+          <select id="cfg-rec-genre" onchange="runRecommendIfReady()"></select>
+        </div>
+
+        <div class="engine-field engine-cta">
+          <button class="btn primary full" onclick="runRecommend()">Refresh</button>
+        </div>
+      </div>
+
+      <div id="rec-stats" class="stats-strip hidden"></div>
+      <div id="rec-results" class="poster-grid rec-poster-grid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: USER EXPLORER -->
+  <section id="view-users" class="page hidden">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <span class="step-kicker">Dataset Explorer</span>
+          <h2>Inspect MovieLens-100K Users (1 – 943)</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="field inline">
+            <label for="inspect-uid">User ID</label>
+            <input type="number" id="inspect-uid" min="1" max="943" value="1" />
+          </div>
+          <div class="field inline">
+            <label for="inspect-engine">Engine</label>
+            <select id="inspect-engine">
+              <option value="item_knn">Item-Based kNN</option>
+              <option value="user_knn">User-Based kNN</option>
+            </select>
+          </div>
+          <button class="btn primary" onclick="inspectUser()">Inspect User</button>
+        </div>
+        <div id="inspect-output"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: BENCHMARKS -->
+  <section id="view-bench" class="page hidden">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <span class="step-kicker">Academic Replication</span>
+          <h2>Herlocker (1999) &amp; Sarwar (2001) Benchmarks</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div id="bench-summary" class="stats-strip"></div>
+        <div class="field" style="max-width: 340px; margin-top: 14px;">
+          <label for="bench-select">Experiment Table</label>
+          <select id="bench-select" onchange="renderBenchmarkTable()"></select>
+        </div>
+        <div id="bench-table-wrap" class="table-wrap"></div>
+        <div id="bench-figures" class="fig-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/script.js"></script>
+</body>
+</html>
