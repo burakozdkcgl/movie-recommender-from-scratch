@@ -28,6 +28,7 @@ function navigate(view, pushHash = true) {
     history.replaceState(null, "", `#${view}`);
   }
 
+  document.querySelector(".floating-nav").classList.toggle("hidden", view === "home" || view === "users");
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === view);
   });
