@@ -3,11 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineMatch · MovieLens-100K Collaborative Filtering</title>
+  <title>Pick Me a Movie! · Interactive MovieLens-100K Recommender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <!-- FLOATING GLASS DOCK (No full-width top header) -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- FLOATING GLASS DOCK -->
   <nav class="floating-nav" aria-label="Primary">
     <button class="tab-btn active" data-view="home" onclick="navigate('home')">Home</button>
     <button class="tab-btn" data-view="rate" onclick="navigate('rate')">
@@ -15,7 +20,6 @@
     </button>
     <button class="tab-btn" data-view="recommend" onclick="navigate('recommend')">Picks</button>
     <button class="tab-btn" data-view="users" onclick="navigate('users')">Users</button>
-    <button class="tab-btn" data-view="bench" onclick="navigate('bench')">Benchmarks</button>
   </nav>
 
   <!-- VIEW 1: FULL-BLEED CINEMATIC LANDING -->
@@ -23,11 +27,10 @@
     <div class="hero-backdrop" id="hero-mosaic" aria-hidden="true"></div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
-      <div class="hero-pill">Herlocker et al. (SIGIR 1999) · Sarwar et al. (WWW 2001)</div>
-      <h1>Discover films you'll love,<br /><span class="gradient-text">explained by math.</span></h1>
+      <h1>Pick Me a Movie!<br /><span class="gradient-text">Explained by math.</span></h1>
       <p>
         Rate a few classics from MovieLens-100K. Switch live between Item-Based
-        and User-Based kNN, tune neighborhood size, and inspect the exact
+        and User-Based kNN, compare algorithms side by side, and inspect the exact
         mathematical reason behind every recommendation.
       </p>
       <div class="hero-actions">
@@ -49,25 +52,33 @@
         <div>
           <span class="step-kicker">Step 01 · Taste Profile</span>
           <h2>Pick &amp; rate a few films</h2>
-          <p class="muted-text">Rate at least 3–5 films for sharper predictions.</p>
+          <p class="muted-text">Rate 3–5+ films for sharper predictions. Click any poster for details &amp; similar films.</p>
         </div>
         <div class="head-actions">
+          <button class="btn subtle" id="btn-only-rated" onclick="toggleRatedOnly()">Rated Only (0)</button>
           <button class="btn subtle" onclick="clearRatings()">Clear All</button>
         </div>
       </div>
 
       <div class="filter-bar">
-        <input type="text" id="movie-search" placeholder="Search 1,682 films (Star Wars, Fargo, Toy Story)..." oninput="debouncedLoadMovies()" />
-        <select id="movie-genre" onchange="loadMovies()"></select>
-        <select id="movie-sort" onchange="loadMovies()">
+        <div class="search-wrap">
+          <input type="text" id="movie-search" placeholder="Search 1,682 films (press / to focus)..." oninput="debouncedLoadMovies(true)" />
+          <kbd class="kbd-hint">/</kbd>
+        </div>
+        <select id="movie-genre" onchange="loadMovies(true)"></select>
+        <select id="movie-sort" onchange="loadMovies(true)">
           <option value="popular">Most Popular</option>
           <option value="top_rated">Highest Rated</option>
           <option value="title">Title A–Z</option>
         </select>
-        <span class="muted-text" id="catalog-count">1,682 films</span>
+        <span class="muted-text mono" id="catalog-count">1,682 films</span>
       </div>
 
       <div id="movie-grid" class="poster-grid"></div>
+
+      <div class="load-more-wrap hidden" id="load-more-wrap">
+        <button class="btn subtle" id="btn-load-more" onclick="loadMoreMovies()">Load More Films</button>
+      </div>
     </div>
 
     <div class="floating-bar hidden" id="rate-floating-bar">
@@ -88,16 +99,17 @@
         <div>
           <span class="step-kicker">Step 02 · Live Inference</span>
           <h2>Recommended for You</h2>
-          <p class="muted-text">Tune kNN parameters below and watch predictions update in real time.</p>
+          <p class="muted-text">Tune kNN parameters below or compare Item-kNN vs User-kNN side by side.</p>
         </div>
         <div class="head-actions">
+          <button class="btn subtle" id="btn-compare-toggle" onclick="toggleCompareMode()">Compare Item vs User</button>
           <button class="btn subtle" onclick="navigate('rate')">+ Rate More Films</button>
         </div>
       </div>
 
       <div class="taste-strip" id="rec-taste-strip"></div>
 
-      <div class="engine-bar card">
+      <div class="engine-bar card" id="engine-bar">
         <div class="engine-field">
           <label for="cfg-engine">Algorithm</label>
           <select id="cfg-engine" onchange="syncEngineControls(); runRecommendIfReady();">
@@ -119,7 +131,7 @@
         <div class="engine-field">
           <div class="field-row">
             <label for="cfg-k">Neighbors (k)</label>
-            <span class="val-pill" id="lbl-k">30</span>
+            <span class="val-pill mono" id="lbl-k">30</span>
           </div>
           <input type="range" id="cfg-k" min="5" max="150" step="5" value="30"
             oninput="document.getElementById('lbl-k').textContent=this.value"
@@ -165,6 +177,7 @@
 
       <div id="rec-stats" class="stats-strip hidden"></div>
       <div id="rec-results" class="poster-grid rec-poster-grid"></div>
+      <div id="rec-compare-wrap" class="compare-grid hidden"></div>
     </div>
   </section>
 
@@ -175,12 +188,13 @@
         <div>
           <span class="step-kicker">Dataset Explorer</span>
           <h2>Inspect MovieLens-100K Users (1 – 943)</h2>
+          <p class="muted-text">Explore any real user's top-rated history and see what each kNN engine predicts for them.</p>
         </div>
       </div>
       <div class="card">
         <div class="toolbar">
           <div class="field inline">
-            <label for="inspect-uid">User ID</label>
+            <label for="inspect-uid">User ID (1–943)</label>
             <input type="number" id="inspect-uid" min="1" max="943" value="1" />
           </div>
           <div class="field inline">
@@ -191,32 +205,30 @@
             </select>
           </div>
           <button class="btn primary" onclick="inspectUser()">Inspect User</button>
+          <button class="btn subtle" onclick="inspectRandomUser()">🎲 Random User</button>
+        </div>
+        <div class="preset-bar" style="margin-bottom: 14px;">
+          <span class="preset-label">Sample Users:</span>
+          <button class="preset-chip" onclick="loadSampleUser(1)">User #1 (272 films)</button>
+          <button class="preset-chip" onclick="loadSampleUser(13)">User #13 (636 films)</button>
+          <button class="preset-chip" onclick="loadSampleUser(405)">User #405 (737 films)</button>
+          <button class="preset-chip" onclick="loadSampleUser(655)">User #655 (685 films)</button>
         </div>
         <div id="inspect-output"></div>
       </div>
     </div>
   </section>
 
-  <!-- VIEW 5: BENCHMARKS -->
-  <section id="view-bench" class="page hidden">
-    <div class="container">
-      <div class="page-head">
-        <div>
-          <span class="step-kicker">Academic Replication</span>
-          <h2>Herlocker (1999) &amp; Sarwar (2001) Benchmarks</h2>
-        </div>
-      </div>
-      <div class="card">
-        <div id="bench-summary" class="stats-strip"></div>
-        <div class="field" style="max-width: 340px; margin-top: 14px;">
-          <label for="bench-select">Experiment Table</label>
-          <select id="bench-select" onchange="renderBenchmarkTable()"></select>
-        </div>
-        <div id="bench-table-wrap" class="table-wrap"></div>
-        <div id="bench-figures" class="fig-grid"></div>
-      </div>
+  <!-- MOVIE DETAIL & EXPLAINABILITY MODAL -->
+  <div id="movie-modal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" onclick="closeMovieModal()" aria-label="Close">×</button>
+      <div id="modal-body"></div>
     </div>
-  </section>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="/script.js"></script>
 </body>

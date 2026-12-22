@@ -419,6 +419,10 @@ class RecommenderWebService:
                         **self.movie_by_id[iid],
                         "predicted_rating": round(float(preds[pos]), 3),
                         "explanation": f"Your mean ({user_mean:.2f}) + item bias ({dev:+.2f})",
+                        "explain_factors": [
+                            {"label": "Your Mean", "value": round(user_mean, 2), "kind": "base"},
+                            {"label": "Item Bias", "value": round(dev, 2), "kind": "bias"},
+                        ],
                     }
                 )
 
@@ -455,20 +459,31 @@ class RecommenderWebService:
                 c_idx = int(candidates[pos])
                 iid = self.idx_to_item_id[c_idx]
                 row_sims = S[c_idx, rated_indices]
-                top_contrib = np.argsort(-row_sims)[:2]
+                top_contrib = np.argsort(-row_sims)[:3]
                 reasons = []
+                factors = []
                 for r_pos in top_contrib:
                     sim_val = float(row_sims[r_pos])
                     if sim_val > 1e-6:
                         r_iid = self.idx_to_item_id[int(rated_indices[r_pos])]
                         r_title = self.movie_by_id[r_iid]["title"]
                         r_star = rated_values[r_pos]
-                        reasons.append(f"{r_title} ({r_star:.0f}★, sim={sim_val:.2f})")
+                        if len(reasons) < 2:
+                            reasons.append(f"{r_title} ({r_star:.0f}★, sim={sim_val:.2f})")
+                        factors.append(
+                            {
+                                "item_id": r_iid,
+                                "title": r_title,
+                                "rating": round(float(r_star), 1),
+                                "sim": round(sim_val, 3),
+                            }
+                        )
                 recommendations.append(
                     {
                         **self.movie_by_id[iid],
                         "predicted_rating": round(float(preds[pos]), 3),
                         "explanation": "Similar movies you rated: " + (" · ".join(reasons) if reasons else "—"),
+                        "explain_factors": factors,
                     }
                 )
 
@@ -490,19 +505,30 @@ class RecommenderWebService:
                 iid = self.idx_to_item_id[c_idx]
                 raters_of_c = np.flatnonzero(self.rated_mask[:, c_idx])
                 nbr_weights = np.abs(w_users[raters_of_c])
-                best_local = raters_of_c[np.argsort(-nbr_weights)[:2]]
+                best_local = raters_of_c[np.argsort(-nbr_weights)[:3]]
                 reasons = []
+                factors = []
                 for u_idx in best_local:
                     w_val = float(w_users[u_idx])
                     if abs(w_val) > 1e-6:
                         uid = self.idx_to_user_id[int(u_idx)]
                         ur = float(self.rating_matrix[u_idx, c_idx])
-                        reasons.append(f"User #{uid} (w={w_val:+.2f}, n={int(n_co[u_idx])}, {ur:.0f}★)")
+                        if len(reasons) < 2:
+                            reasons.append(f"User #{uid} (w={w_val:+.2f}, n={int(n_co[u_idx])}, {ur:.0f}★)")
+                        factors.append(
+                            {
+                                "user_id": int(uid),
+                                "weight": round(w_val, 3),
+                                "n_co": int(n_co[u_idx]),
+                                "rating": round(ur, 1),
+                            }
+                        )
                 recommendations.append(
                     {
                         **self.movie_by_id[iid],
                         "predicted_rating": round(float(preds[pos]), 3),
                         "explanation": "Nearest neighbors: " + (" · ".join(reasons) if reasons else "—"),
+                        "explain_factors": factors,
                     }
                 )
         else:
@@ -672,9 +698,39 @@ class RecommenderWebService:
             "user_id": user_id,
             "total_rated": len(history),
             "user_mean": round(float(np.mean(list(ratings_map.values()))), 2),
-            "history": history[:25],
+            "history": self._attach_cached_posters(history[:25]),
             **rec_result,
         }
+
+    def get_movie_detail(self, item_id: int, top_similar: int = 6) -> Dict[str, Any]:
+        """Return movie metadata plus top-N most similar films via adjusted cosine."""
+        if item_id not in self.item_id_to_idx or item_id not in self.movie_by_id:
+            return {"error": f"Movie #{item_id} not found."}
+
+        movie = {
+            **self.movie_by_id[item_id],
+            "poster_url": self.poster_cache.get(str(item_id), ""),
+        }
+        idx = self.item_id_to_idx[item_id]
+        S = self.item_sim_matrices.get("adjusted_cosine")
+        similar: List[Dict[str, Any]] = []
+        if S is not None:
+            row = S[idx].copy()
+            row[idx] = -1.0
+            order = np.argsort(-row, kind="mergesort")[:top_similar]
+            for s_idx in order:
+                sim_val = float(row[s_idx])
+                if sim_val <= 1e-6:
+                    continue
+                s_iid = self.idx_to_item_id[int(s_idx)]
+                similar.append(
+                    {
+                        **self.movie_by_id[s_iid],
+                        "similarity": round(sim_val, 3),
+                        "poster_url": self.poster_cache.get(str(s_iid), ""),
+                    }
+                )
+        return {"movie": movie, "similar": similar}
 
     def load_benchmarks(self) -> Dict[str, Any]:
         """Load dataset summary and all CSV tables from `results/`."""
@@ -791,6 +847,13 @@ def api_inspect_user(user_id: int):
 @app.route("/api/benchmarks", methods=["GET"])
 def api_benchmarks():
     return jsonify(service.load_benchmarks())
+
+
+@app.route("/api/movie/<int:item_id>", methods=["GET"])
+def api_movie_detail(item_id: int):
+    result = service.get_movie_detail(item_id=item_id)
+    status = 404 if "error" in result else 200
+    return jsonify(result), status
 
 
 @app.route("/api/posters", methods=["POST"])
