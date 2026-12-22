@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -25,6 +26,10 @@ import numpy as np
 import pandas as pd
 from flask import Flask, jsonify, request, send_file, send_from_directory
 
+BASE_DIR = Path(__file__).resolve().parent
+UI_DIR = BASE_DIR / "ui"
+sys.path.insert(0, str(BASE_DIR / "src"))
+
 from baselines import NonPersonalizedBaselineRecommender
 from data_pipeline import (
     build_id_mappings,
@@ -35,8 +40,6 @@ from data_pipeline import (
 )
 from item_knn import ItemBasedCollaborativeFilteringEngine
 from user_knn import UserBasedCollaborativeFilteringEngine
-
-BASE_DIR = Path(__file__).resolve().parent
 
 GENRE_NAMES: Tuple[str, ...] = (
     "unknown",
@@ -775,19 +778,19 @@ service = RecommenderWebService(
 @app.route("/")
 def index():
     """Serve the main web UI."""
-    return send_file(BASE_DIR / "index.html")
+    return send_file(UI_DIR / "index.html")
 
 
 @app.route("/style.css")
 def serve_css():
     """Serve root stylesheet."""
-    return send_file(BASE_DIR / "style.css", mimetype="text/css")
+    return send_file(UI_DIR / "style.css", mimetype="text/css")
 
 
 @app.route("/script.js")
 def serve_js():
     """Serve root JavaScript bundle."""
-    return send_file(BASE_DIR / "script.js", mimetype="application/javascript")
+    return send_file(UI_DIR / "script.js", mimetype="application/javascript")
 
 
 @app.route("/figures/<path:filename>")

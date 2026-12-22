@@ -18,6 +18,9 @@ from pathlib import Path
 
 import nbformat as nbf
 
+ROOT_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT_DIR / "src"))
+
 from build_notebook import make_notebook
 from compile_docs import compile_all_project_documents
 from generate_figures import generate_all_project_figures

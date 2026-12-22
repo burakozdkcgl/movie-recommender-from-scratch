@@ -14,11 +14,13 @@ from pathlib import Path
 from typing import Iterable
 
 
+DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
+
 DEFAULT_TEX_TARGETS = (
-    Path("report.tex"),
-    Path("presentation.tex"),
-    Path("presentation_speaking_guide.tex"),
-    Path("turkish_study_notes.tex"),
+    DOCS_DIR / "report.tex",
+    DOCS_DIR / "presentation.tex",
+    DOCS_DIR / "presentation_speaking_guide.tex",
+    DOCS_DIR / "turkish_study_notes.tex",
 )
 
 LATEX_AUX_EXTENSIONS = (

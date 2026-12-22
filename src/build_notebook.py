@@ -22,16 +22,28 @@ LOCAL_IMPORT_PATTERN = re.compile(
 )
 
 
+SRC_DIR = Path(__file__).resolve().parent
+
+
+def _resolve_src_file(module_path: str | Path) -> Path:
+    path = Path(module_path)
+    if not path.is_absolute() and not path.exists():
+        candidate = SRC_DIR / path
+        if candidate.exists():
+            return candidate
+    return path
+
+
 def _read_module_source_for_notebook(module_path: str | Path) -> str:
     """Read a `.py` module and strip local sibling imports for standalone notebook use."""
-    source = Path(module_path).read_text(encoding="utf-8")
+    source = _resolve_src_file(module_path).read_text(encoding="utf-8")
     source = LOCAL_IMPORT_PATTERN.sub("", source)
     return source.strip()
 
 
 def _read_plotting_helpers_for_notebook(module_path: str | Path = "generate_figures.py") -> str:
     """Read reusable plotting functions from `generate_figures.py` for standalone notebook use."""
-    source = Path(module_path).read_text(encoding="utf-8")
+    source = _resolve_src_file(module_path).read_text(encoding="utf-8")
     source = LOCAL_IMPORT_PATTERN.sub("", source)
     marker = "\ndef generate_all_project_figures("
     if marker in source:
@@ -41,7 +53,7 @@ def _read_plotting_helpers_for_notebook(module_path: str | Path = "generate_figu
 
 def _read_experiment_helpers_for_notebook(module_path: str | Path = "run_all_experiments.py") -> str:
     """Read shared experiment specs and runners from `run_all_experiments.py`."""
-    source = Path(module_path).read_text(encoding="utf-8")
+    source = _resolve_src_file(module_path).read_text(encoding="utf-8")
     source = LOCAL_IMPORT_PATTERN.sub("", source)
     marker = "\ndef run_all_project_experiments("
     if marker in source:
