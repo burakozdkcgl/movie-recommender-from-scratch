@@ -8,7 +8,6 @@ let movieOffset = 0;
 const MOVIE_LIMIT = 24;
 let movieTotal = 0;
 let ratedOnlyMode = false;
-let compareMode = false;
 
 function showToast(msg) {
   const container = document.getElementById("toast-container");
@@ -44,33 +43,18 @@ function navigate(view, pushHash = true) {
     } else {
       document.getElementById("rec-stats").classList.add("hidden");
       document.getElementById("rec-compare-wrap").classList.add("hidden");
-      document.getElementById("rec-results").classList.remove("hidden");
-      document.getElementById("rec-results").innerHTML =
+      const emptyEl = document.getElementById("rec-empty");
+      emptyEl.classList.remove("hidden");
+      emptyEl.innerHTML =
         '<p class="muted-text">No ratings yet. Go to <strong>Rate</strong> to pick and rate a few films.</p>';
     }
   }
-}
-
-function syncEngineControls() {
-  const eng = document.getElementById("cfg-engine").value;
-  const simSel = document.getElementById("cfg-sim");
-  document.getElementById("ctrl-user-norm").classList.toggle("hidden", eng !== "user_knn");
-  document.getElementById("ctrl-user-sig").classList.toggle("hidden", eng !== "user_knn");
-  document.getElementById("ctrl-item-extra").classList.toggle("hidden", eng !== "item_knn");
-
-  if (eng === "user_knn") {
-    simSel.innerHTML =
-      '<option value="pearson">Pearson (Co-rated)</option>' +
-      '<option value="cosine">Raw Cosine</option>';
-  } else if (eng === "item_knn") {
-    simSel.innerHTML =
-      '<option value="adjusted_cosine">Adjusted Cosine</option>' +
-      '<option value="cosine">Pure Cosine</option>' +
-      '<option value="pearson">Pearson (Co-rated)</option>';
-  } else {
-    simSel.innerHTML = '<option value="none">Non-Personalized</option>';
+  if (view === "users" && !document.getElementById("inspect-output").innerHTML.trim()) {
+    inspectUser();
   }
 }
+
+// Engine controls are always visible for dual Item-kNN & User-kNN view
 
 async function fetchPosters(itemIds) {
   const missing = itemIds.filter((id) => !(String(id) in posterCache));
@@ -123,6 +107,7 @@ async function initApp() {
   const opts = gData.genres.map((g) => `<option value="${g}">${g}</option>`).join("");
   document.getElementById("movie-genre").innerHTML = opts;
   document.getElementById("cfg-rec-genre").innerHTML = opts;
+  document.getElementById("user-cfg-genre").innerHTML = opts;
 
   const mData = await mRes.json();
   seedPosterCache(mData.items);
@@ -306,20 +291,31 @@ function updateRatingCounters() {
 
 function renderTasteStrip() {
   const entries = Object.entries(userRatings);
-  const strip = document.getElementById("rec-taste-strip");
+  const section = document.getElementById("rec-rated-section");
+  const list = document.getElementById("rec-rated-list");
   if (!entries.length) {
-    strip.innerHTML = "";
+    section.classList.add("hidden");
+    list.innerHTML = "";
     return;
   }
-  strip.innerHTML = entries
-    .map(
-      ([id, obj]) => `
-      <span class="taste-pill">
-        <strong>${obj.title}</strong> · ${obj.rating}★
-        <button title="Remove" onclick="removeRatingAndRefresh(${id})">×</button>
-      </span>`
-    )
+  section.classList.remove("hidden");
+  list.innerHTML = entries
+    .map(([id, obj]) => {
+      const url = posterCache[String(id)] || "";
+      return `
+        <div class="rated-bottom-card">
+          <div class="compare-thumb" data-poster-id="${id}" onclick="openMovieModal(${id})" style="cursor:pointer;">
+            ${url ? `<img src="${url}" alt="" />` : `<div class="poster-fallback"></div>`}
+          </div>
+          <div style="min-width:0;flex:1;">
+            <div class="movie-title" onclick="openMovieModal(${id})">${obj.title}</div>
+            <div class="movie-meta mono" style="color:var(--accent-hover);">${obj.rating} ★</div>
+          </div>
+          <button class="rated-bottom-remove" title="Remove" onclick="removeRatingAndRefresh(${id})">×</button>
+        </div>`;
+    })
     .join("");
+  fetchPosters(entries.filter(([id]) => !posterCache[String(id)]).map(([id]) => Number(id)));
 }
 
 function removeRatingAndRefresh(id) {
@@ -331,8 +327,9 @@ function removeRatingAndRefresh(id) {
   } else {
     document.getElementById("rec-stats").classList.add("hidden");
     document.getElementById("rec-compare-wrap").classList.add("hidden");
-    document.getElementById("rec-results").classList.remove("hidden");
-    document.getElementById("rec-results").innerHTML =
+    const emptyEl = document.getElementById("rec-empty");
+    emptyEl.classList.remove("hidden");
+    emptyEl.innerHTML =
       '<p class="muted-text">All ratings cleared. Go back to <strong>Rate</strong> to pick movies.</p>';
   }
 }
@@ -348,12 +345,6 @@ function clearRatings() {
 
 function goToRecommendations() {
   navigate("recommend");
-}
-
-function toggleCompareMode() {
-  compareMode = !compareMode;
-  document.getElementById("btn-compare-toggle").classList.toggle("active-toggle", compareMode);
-  runRecommendIfReady();
 }
 
 function runRecommendIfReady() {
@@ -421,158 +412,104 @@ async function runRecommend() {
   if (!Object.keys(ratingsPayload).length) return;
 
   const statsEl = document.getElementById("rec-stats");
-  const resEl = document.getElementById("rec-results");
+  const emptyEl = document.getElementById("rec-empty");
   const cmpEl = document.getElementById("rec-compare-wrap");
 
   const kVal = Number(document.getElementById("cfg-k").value);
+  const simVal = document.getElementById("cfg-sim").value;
+  const normVal = document.getElementById("cfg-norm").value;
+  const sigVal = document.getElementById("cfg-sig").checked;
+  const modelSizeVal = document.getElementById("cfg-modelsize").value || null;
   const genreFilter = document.getElementById("cfg-rec-genre").value || "All";
 
-  if (compareMode) {
-    resEl.classList.add("hidden");
-    cmpEl.classList.remove("hidden");
-    cmpEl.innerHTML = '<div class="skeleton-card"></div><div class="skeleton-card"></div>';
+  emptyEl.classList.add("hidden");
+  cmpEl.classList.remove("hidden");
+  cmpEl.innerHTML = '<div class="skeleton-card"></div><div class="skeleton-card"></div>';
 
-    const [itemRes, userRes] = await Promise.all([
-      fetch("/api/recommend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ratings: ratingsPayload,
-          engine: "item_knn",
-          similarity: "adjusted_cosine",
-          k: kVal,
-          genre_filter: genreFilter,
-          top_n: 8,
-        }),
-      }).then((r) => r.json()),
-      fetch("/api/recommend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ratings: ratingsPayload,
-          engine: "user_knn",
-          similarity: "pearson",
-          k: kVal,
-          normalization: "deviation_from_mean",
-          significance_weighting: true,
-          genre_filter: genreFilter,
-          top_n: 8,
-        }),
-      }).then((r) => r.json()),
-    ]);
-
-    statsEl.classList.remove("hidden");
-    statsEl.innerHTML = `
-      <span><strong>Compare Mode:</strong> Item-kNN (${itemRes.latency_ms ?? 0} ms) vs User-kNN (${userRes.latency_ms ?? 0} ms)</span>
-      <span><strong>k:</strong> ${kVal}</span>
-      <span><strong>Based on:</strong> ${Object.keys(ratingsPayload).length} ratings</span>
-    `;
-
-    const buildCol = (title, badge, data) => {
-      const items = data.recommendations || [];
-      seedPosterCache(items);
-      return `
-        <div class="compare-col">
-          <div class="compare-head">
-            <h3>${title}</h3>
-            <span class="val-pill mono">${badge} · ${data.coverage_percent ?? 0}% cov</span>
-          </div>
-          <div class="compare-list">
-            ${items
-              .map((r, i) => {
-                const url = r.poster_url || posterCache[String(r.item_id)] || "";
-                return `
-                  <div class="compare-item" onclick="openMovieModal(${r.item_id})">
-                    <div class="compare-thumb" data-poster-id="${r.item_id}">
-                      ${url ? `<img src="${url}" alt="" />` : `<div class="poster-fallback"></div>`}
-                    </div>
-                    <div style="min-width:0;flex:1;">
-                      <div class="movie-title">#${i + 1} · ${r.title}</div>
-                      <div class="movie-meta">${r.explanation}</div>
-                    </div>
-                    <span class="val-pill mono">${r.predicted_rating.toFixed(2)}★</span>
-                  </div>`;
-              })
-              .join("")}
-          </div>
-        </div>`;
-    };
-
-    cmpEl.innerHTML =
-      buildCol("Item-Based kNN", "Sarwar 2001", itemRes) +
-      buildCol("User-Based kNN", "Herlocker 1999", userRes);
-
-    const allItems = [...(itemRes.recommendations || []), ...(userRes.recommendations || [])];
-    fetchPosters(allItems.filter((r) => !r.poster_url).map((r) => r.item_id));
-    return;
-  }
-
-  cmpEl.classList.add("hidden");
-  resEl.classList.remove("hidden");
-  resEl.innerHTML = Array.from({ length: 4 }, () => '<div class="skeleton-card"></div>').join("");
-
-  const engine = document.getElementById("cfg-engine").value;
-  const res = await fetch("/api/recommend", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      ratings: ratingsPayload,
-      engine,
-      similarity: document.getElementById("cfg-sim").value,
-      k: kVal,
-      normalization: document.getElementById("cfg-norm").value,
-      significance_weighting: document.getElementById("cfg-sig").checked,
-      model_size: document.getElementById("cfg-modelsize").value || null,
-      genre_filter: genreFilter,
-      top_n: 12,
-    }),
-  });
-
-  const data = await res.json();
-  if (data.error) {
-    statsEl.classList.add("hidden");
-    resEl.innerHTML = `<p class="error-text">${data.error}</p>`;
-    return;
-  }
+  const [itemRes, userRes] = await Promise.all([
+    fetch("/api/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ratings: ratingsPayload,
+        engine: "item_knn",
+        similarity: simVal,
+        k: kVal,
+        model_size: modelSizeVal,
+        genre_filter: genreFilter,
+        top_n: 10,
+      }),
+    }).then((r) => r.json()),
+    fetch("/api/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ratings: ratingsPayload,
+        engine: "user_knn",
+        similarity: "pearson",
+        k: kVal,
+        normalization: normVal,
+        significance_weighting: sigVal,
+        genre_filter: genreFilter,
+        top_n: 10,
+      }),
+    }).then((r) => r.json()),
+  ]);
 
   statsEl.classList.remove("hidden");
   statsEl.innerHTML = `
-    <span><strong>Based on:</strong> ${data.num_rated} ratings</span>
-    <span><strong>Coverage:</strong> <span class="mono">${data.coverage_percent}%</span> (${data.covered_candidates}/${data.num_candidates})</span>
-    <span><strong>Compute time:</strong> <span class="mono">${data.latency_ms} ms</span></span>
+    <span><strong>Based on:</strong> <span class="mono">${Object.keys(ratingsPayload).length}</span> ratings</span>
+    <span><strong>Neighbors (k):</strong> <span class="mono">${kVal}</span></span>
+    <span><strong>Item-kNN:</strong> <span class="mono">${itemRes.latency_ms ?? 0} ms</span></span>
+    <span><strong>User-kNN:</strong> <span class="mono">${userRes.latency_ms ?? 0} ms</span></span>
   `;
 
-  seedPosterCache(data.recommendations);
-  data.recommendations.forEach((r) => {
-    lastRecMap[r.item_id] = { rec: r, engine };
-  });
+  const buildCol = (title, engineKey, data) => {
+    const items = data.recommendations || [];
+    seedPosterCache(items);
+    items.forEach((r) => {
+      lastRecMap[r.item_id] = { rec: r, engine: engineKey };
+    });
+    return `
+      <div class="compare-col">
+        <div class="compare-head">
+          <h3>${title}</h3>
+          <span class="val-pill mono">${data.coverage_percent ?? 0}% coverage</span>
+        </div>
+        <div class="compare-list">
+          ${
+            items.length
+              ? items
+                  .map((r, i) => {
+                    const matchPct = Math.round(((r.predicted_rating - 1) / 4) * 100);
+                    const url = r.poster_url || posterCache[String(r.item_id)] || "";
+                    return `
+                      <div class="compare-item" onclick="openMovieModal(${r.item_id}, true)">
+                        <div class="compare-thumb" data-poster-id="${r.item_id}">
+                          ${url ? `<img src="${url}" alt="" />` : `<div class="poster-fallback"></div>`}
+                        </div>
+                        <div class="compare-item-main">
+                          <div class="compare-item-top">
+                            <div class="movie-title"><span class="compare-rank mono">#${i + 1}</span> ${r.title}</div>
+                            <span class="val-pill mono">${r.predicted_rating.toFixed(2)}★ · ${matchPct}%</span>
+                          </div>
+                          ${renderExplainFactors(r, engineKey)}
+                        </div>
+                      </div>`;
+                  })
+                  .join("")
+              : '<p class="muted-text">No recommendations matched this filter.</p>'
+          }
+        </div>
+      </div>`;
+  };
 
-  resEl.innerHTML = data.recommendations
-    .map((r, i) => {
-      const matchPct = Math.round(((r.predicted_rating - 1) / 4) * 100);
-      const url = r.poster_url || posterCache[String(r.item_id)] || "";
-      return `
-        <article class="poster-card">
-          <div class="poster-media" data-poster-id="${r.item_id}" onclick="openMovieModal(${r.item_id}, true)">
-            ${url ? `<img src="${url}" alt="" decoding="async" />` : `<div class="poster-fallback">${r.title}</div>`}
-            <span class="poster-badge pred">#${i + 1} · ${r.predicted_rating.toFixed(2)} ★</span>
-            <span class="poster-match">${matchPct}% Match</span>
-          </div>
-          <div class="poster-body">
-            <div>
-              <div class="movie-title" onclick="openMovieModal(${r.item_id}, true)">${r.title}</div>
-              <div class="chip-row">${r.genres
-                .slice(0, 2)
-                .map((g) => `<span class="genre-chip">${g}</span>`)
-                .join("")}</div>
-            </div>
-            ${renderExplainFactors(r, engine)}
-          </div>
-        </article>`;
-    })
-    .join("");
+  cmpEl.innerHTML =
+    buildCol("Item-Based kNN", "item_knn", itemRes) +
+    buildCol("User-Based kNN", "user_knn", userRes);
 
-  fetchPosters(data.recommendations.filter((r) => !r.poster_url).map((r) => r.item_id));
+  const allItems = [...(itemRes.recommendations || []), ...(userRes.recommendations || [])];
+  fetchPosters(allItems.filter((r) => !r.poster_url).map((r) => r.item_id));
 }
 
 async function openMovieModal(itemId, showExplain = false) {
@@ -639,7 +576,7 @@ async function openMovieModal(itemId, showExplain = false) {
     ${
       similar.length
         ? `
-      <div style="margin-top:22px;">
+      <div style="margin-top:14px;">
         <div class="step-kicker">Similar Films (Adjusted Cosine)</div>
         <div class="modal-similar-grid">
           ${similar
@@ -687,71 +624,125 @@ function loadSampleUser(uid) {
 
 async function inspectUser() {
   const uid = document.getElementById("inspect-uid").value;
-  const eng = document.getElementById("inspect-engine").value;
   const out = document.getElementById("inspect-output");
-  out.innerHTML = '<p class="muted-text">Loading user profile...</p>';
 
-  const res = await fetch(`/api/user/${uid}?engine=${eng}`);
-  const data = await res.json();
+  document.querySelectorAll(".user-sample-card").forEach((el) => {
+    el.classList.toggle("active", el.dataset.sampleUid === String(uid));
+  });
 
-  if (data.error) {
-    out.innerHTML = `<p class="error-text">${data.error}</p>`;
+  out.innerHTML = '<div class="compare-grid"><div class="skeleton-card"></div><div class="skeleton-card"></div></div>';
+
+  const simVal = document.getElementById("user-cfg-sim").value;
+  const kVal = Number(document.getElementById("user-cfg-k").value);
+  const normVal = document.getElementById("user-cfg-norm").value;
+  const sigVal = document.getElementById("user-cfg-sig").checked ? "1" : "0";
+  const modelSizeVal = encodeURIComponent(document.getElementById("user-cfg-modelsize").value || "");
+  const genreVal = encodeURIComponent(document.getElementById("user-cfg-genre").value || "All");
+
+  const qsBase = `k=${kVal}&similarity=${simVal}&normalization=${normVal}&sig=${sigVal}&model_size=${modelSizeVal}&genre=${genreVal}`;
+  const [itemData, userData] = await Promise.all([
+    fetch(`/api/user/${uid}?engine=item_knn&${qsBase}`).then((r) => r.json()),
+    fetch(`/api/user/${uid}?engine=user_knn&${qsBase}`).then((r) => r.json()),
+  ]);
+
+  if (itemData.error) {
+    out.innerHTML = `<p class="error-text">${itemData.error}</p>`;
     return;
   }
 
-  const history = data.history || [];
-  const recs = data.recommendations || [];
-  seedPosterCache([...history, ...recs]);
+  const history = itemData.history || [];
+  const itemRecs = itemData.recommendations || [];
+  const userRecs = userData.recommendations || [];
+  seedPosterCache([...history, ...itemRecs, ...userRecs]);
+
+  const buildCol = (title, engineKey, data) => {
+    const items = data.recommendations || [];
+    items.forEach((r) => {
+      lastRecMap[r.item_id] = { rec: r, engine: engineKey };
+    });
+    return `
+      <div class="compare-col">
+        <div class="compare-head">
+          <h3>${title}</h3>
+          <span class="val-pill mono">${data.coverage_percent ?? 0}% coverage · ${data.latency_ms ?? 0} ms</span>
+        </div>
+        <div class="compare-list">
+          ${
+            items.length
+              ? items
+                  .map((r, i) => {
+                    const matchPct = Math.round(((r.predicted_rating - 1) / 4) * 100);
+                    const url = r.poster_url || posterCache[String(r.item_id)] || "";
+                    return `
+                      <div class="compare-item" onclick="openMovieModal(${r.item_id}, true)">
+                        <div class="compare-thumb" data-poster-id="${r.item_id}">
+                          ${url ? `<img src="${url}" alt="" />` : `<div class="poster-fallback"></div>`}
+                        </div>
+                        <div class="compare-item-main">
+                          <div class="compare-item-top">
+                            <div class="movie-title"><span class="compare-rank mono">#${i + 1}</span> ${r.title}</div>
+                            <span class="val-pill mono">${r.predicted_rating.toFixed(2)}★ · ${matchPct}%</span>
+                          </div>
+                          ${renderExplainFactors(r, engineKey)}
+                        </div>
+                      </div>`;
+                  })
+                  .join("")
+              : '<p class="muted-text">No recommendations available.</p>'
+          }
+        </div>
+      </div>`;
+  };
 
   out.innerHTML = `
-    <div class="stats-strip">
-      <span><strong>User #${data.user_id}</strong></span>
-      <span><strong>Total Rated:</strong> <span class="mono">${data.total_rated}</span></span>
-      <span><strong>Mean Rating:</strong> <span class="mono">${data.user_mean}★</span></span>
-      <span><strong>Coverage:</strong> <span class="mono">${data.coverage_percent}%</span></span>
-      <span><strong>Latency:</strong> <span class="mono">${data.latency_ms} ms</span></span>
+    <div class="user-profile-banner">
+      <div class="user-profile-id">
+        <div class="user-avatar-lg" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="step-kicker">MovieLens-100K Profile</span>
+          <h3 style="margin:0;font-size:1.35rem;">User #${itemData.user_id}</h3>
+        </div>
+      </div>
+      <div class="user-profile-metrics">
+        <div class="user-metric-tile"><span>Total Rated</span><strong class="mono">${itemData.total_rated}</strong></div>
+        <div class="user-metric-tile"><span>Mean Rating</span><strong class="mono">${itemData.user_mean} ★</strong></div>
+        <div class="user-metric-tile"><span>Item-kNN</span><strong class="mono">${itemData.latency_ms} ms</strong></div>
+        <div class="user-metric-tile"><span>User-kNN</span><strong class="mono">${userData.latency_ms ?? 0} ms</strong></div>
+      </div>
     </div>
 
-    <h3 style="margin:0 0 10px;font-size:0.96rem;">Top Rated History (${history.length} shown)</h3>
-    <div class="history-strip">
-      ${history
-        .map((h) => {
-          const url = h.poster_url || posterCache[String(h.item_id)] || "";
-          return `
-            <div class="history-card" onclick="openMovieModal(${h.item_id})">
-              <div class="poster-media" data-poster-id="${h.item_id}">
-                ${url ? `<img src="${url}" alt="" />` : `<div class="poster-fallback">${h.title}</div>`}
-                <span class="poster-badge">${h.user_rating} ★</span>
-              </div>
-              <div class="history-card-body">
-                <div class="history-card-title">${h.title}</div>
-              </div>
-            </div>`;
-        })
-        .join("")}
+    <div class="compare-grid">
+      ${buildCol("Item-Based kNN", "item_knn", itemData)}
+      ${buildCol("User-Based kNN", "user_knn", userData)}
     </div>
 
-    <h3 style="margin:0 0 12px;font-size:0.96rem;">Top-10 Recommendations</h3>
-    <div class="poster-grid">
-      ${recs
-        .map((r, i) => {
-          const url = r.poster_url || posterCache[String(r.item_id)] || "";
-          return `
-            <article class="poster-card">
-              <div class="poster-media" data-poster-id="${r.item_id}" onclick="openMovieModal(${r.item_id})">
-                ${url ? `<img src="${url}" alt="" />` : `<div class="poster-fallback">${r.title}</div>`}
-                <span class="poster-badge pred">#${i + 1} · ${r.predicted_rating.toFixed(2)} ★</span>
-              </div>
-              <div class="poster-body">
-                <div class="movie-title" onclick="openMovieModal(${r.item_id})">${r.title}</div>
-                <div class="explain-box"><div class="factor-top"><span>${r.explanation}</span></div></div>
-              </div>
-            </article>`;
-        })
-        .join("")}
+    <div class="rated-bottom-section">
+      <div class="step-kicker" style="margin-bottom:10px;">User #${itemData.user_id}'s Rated Films (${history.length} top shown)</div>
+      <div class="history-strip">
+        ${history
+          .map((h) => {
+            const url = h.poster_url || posterCache[String(h.item_id)] || "";
+            return `
+              <div class="history-card" onclick="openMovieModal(${h.item_id})">
+                <div class="poster-media" data-poster-id="${h.item_id}">
+                  ${url ? `<img src="${url}" alt="" />` : `<div class="poster-fallback">${h.title}</div>`}
+                  <span class="poster-badge">${h.user_rating} ★</span>
+                </div>
+                <div class="history-card-body">
+                  <div class="history-card-title">${h.title}</div>
+                </div>
+              </div>`;
+          })
+          .join("")}
+      </div>
     </div>`;
 
-  fetchPosters([...history, ...recs].filter((x) => !x.poster_url).map((x) => x.item_id));
+  fetchPosters([...history, ...itemRecs, ...userRecs].filter((x) => !x.poster_url).map((x) => x.item_id));
 }
 
 document.addEventListener("keydown", (e) => {
@@ -770,4 +761,3 @@ window.addEventListener("hashchange", () => {
 });
 
 initApp().then(() => loadMovies(true));
-syncEngineControls();

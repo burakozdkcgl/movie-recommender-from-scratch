@@ -99,28 +99,16 @@
         <div>
           <span class="step-kicker">Step 02 · Live Inference</span>
           <h2>Recommended for You</h2>
-          <p class="muted-text">Tune kNN parameters below or compare Item-kNN vs User-kNN side by side.</p>
+          <p class="muted-text">Compare Item-Based and User-Based kNN predictions side by side in real time.</p>
         </div>
         <div class="head-actions">
-          <button class="btn subtle" id="btn-compare-toggle" onclick="toggleCompareMode()">Compare Item vs User</button>
           <button class="btn subtle" onclick="navigate('rate')">+ Rate More Films</button>
         </div>
       </div>
 
-      <div class="taste-strip" id="rec-taste-strip"></div>
-
       <div class="engine-bar card" id="engine-bar">
         <div class="engine-field">
-          <label for="cfg-engine">Algorithm</label>
-          <select id="cfg-engine" onchange="syncEngineControls(); runRecommendIfReady();">
-            <option value="item_knn">Item-Based kNN (Sarwar 2001)</option>
-            <option value="user_knn">User-Based kNN (Herlocker 1999)</option>
-            <option value="bias_from_mean">Bias-from-Mean Baseline</option>
-          </select>
-        </div>
-
-        <div class="engine-field">
-          <label for="cfg-sim">Similarity</label>
+          <label for="cfg-sim">Item Similarity</label>
           <select id="cfg-sim" onchange="runRecommendIfReady()">
             <option value="adjusted_cosine">Adjusted Cosine</option>
             <option value="cosine">Pure Cosine</option>
@@ -138,8 +126,8 @@
             onchange="runRecommendIfReady()" />
         </div>
 
-        <div class="engine-field hidden" id="ctrl-user-norm">
-          <label for="cfg-norm">Normalization</label>
+        <div class="engine-field" id="ctrl-user-norm">
+          <label for="cfg-norm">User Normalization</label>
           <select id="cfg-norm" onchange="runRecommendIfReady()">
             <option value="deviation_from_mean">Deviation-from-Mean</option>
             <option value="z_score">Z-Score</option>
@@ -147,7 +135,7 @@
           </select>
         </div>
 
-        <div class="engine-field hidden" id="ctrl-user-sig">
+        <div class="engine-field" id="ctrl-user-sig">
           <label class="checkbox-row" style="margin-top: 22px;">
             <input type="checkbox" id="cfg-sig" checked onchange="runRecommendIfReady()" />
             <span>n/50 Weighting</span>
@@ -155,7 +143,7 @@
         </div>
 
         <div class="engine-field" id="ctrl-item-extra">
-          <label for="cfg-modelsize">Model Size l (S4)</label>
+          <label for="cfg-modelsize">Model Size l</label>
           <select id="cfg-modelsize" onchange="runRecommendIfReady()">
             <option value="">All similarities</option>
             <option value="200">l = 200</option>
@@ -176,8 +164,13 @@
       </div>
 
       <div id="rec-stats" class="stats-strip hidden"></div>
-      <div id="rec-results" class="poster-grid rec-poster-grid"></div>
+      <div id="rec-empty" class="hidden"></div>
       <div id="rec-compare-wrap" class="compare-grid hidden"></div>
+
+      <div id="rec-rated-section" class="rated-bottom-section hidden">
+        <div class="step-kicker" style="margin-bottom: 10px;">Your Rated Films</div>
+        <div id="rec-rated-list" class="rated-bottom-grid"></div>
+      </div>
     </div>
   </section>
 
@@ -194,30 +187,116 @@
           <p class="muted-text">Explore any real user's top-rated history and see what each kNN engine predicts for them.</p>
         </div>
       </div>
-      <div class="card">
-        <div class="toolbar">
-          <div class="field inline">
-            <label for="inspect-uid">User ID (1–943)</label>
-            <input type="number" id="inspect-uid" min="1" max="943" value="1" />
+      <div class="user-explorer-panel card">
+        <div class="user-toolbar">
+          <div class="user-input-group">
+            <div class="user-icon-box" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div class="field inline" style="flex:1;">
+              <label for="inspect-uid">User ID (1 – 943)</label>
+              <input type="number" id="inspect-uid" min="1" max="943" value="1" onkeydown="if(event.key==='Enter') inspectUser()" />
+            </div>
           </div>
-          <div class="field inline">
-            <label for="inspect-engine">Engine</label>
-            <select id="inspect-engine">
-              <option value="item_knn">Item-Based kNN</option>
-              <option value="user_knn">User-Based kNN</option>
-            </select>
+
+          <div class="user-toolbar-actions">
+            <button class="btn primary" onclick="inspectUser()">Inspect User</button>
+            <button class="btn subtle" onclick="inspectRandomUser()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+                <line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+              Random User
+            </button>
           </div>
-          <button class="btn primary" onclick="inspectUser()">Inspect User</button>
-          <button class="btn subtle" onclick="inspectRandomUser()">🎲 Random User</button>
         </div>
-        <div class="preset-bar" style="margin-bottom: 14px;">
-          <span class="preset-label">Sample Users:</span>
-          <button class="preset-chip" onclick="loadSampleUser(1)">User #1 (272 films)</button>
-          <button class="preset-chip" onclick="loadSampleUser(13)">User #13 (636 films)</button>
-          <button class="preset-chip" onclick="loadSampleUser(405)">User #405 (737 films)</button>
-          <button class="preset-chip" onclick="loadSampleUser(655)">User #655 (685 films)</button>
+
+        <div class="sample-users-row">
+          <span class="preset-label">Featured Users:</span>
+          <button class="user-sample-card" data-sample-uid="1" onclick="loadSampleUser(1)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>User #1</span>
+            <small class="mono">272</small>
+          </button>
+          <button class="user-sample-card" data-sample-uid="13" onclick="loadSampleUser(13)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>User #13</span>
+            <small class="mono">636</small>
+          </button>
+          <button class="user-sample-card" data-sample-uid="405" onclick="loadSampleUser(405)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>User #405</span>
+            <small class="mono">737</small>
+          </button>
+          <button class="user-sample-card" data-sample-uid="655" onclick="loadSampleUser(655)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>User #655</span>
+            <small class="mono">685</small>
+          </button>
         </div>
-        <div id="inspect-output"></div>
+      </div>
+
+      <div id="inspect-output" style="margin-top: 20px;"></div>
+
+      <div class="engine-bar card" id="user-engine-bar" style="margin-top: 24px;">
+        <div class="engine-field">
+          <label for="user-cfg-sim">Item Similarity</label>
+          <select id="user-cfg-sim" onchange="inspectUser()">
+            <option value="adjusted_cosine">Adjusted Cosine</option>
+            <option value="cosine">Pure Cosine</option>
+            <option value="pearson">Pearson (Co-rated)</option>
+          </select>
+        </div>
+
+        <div class="engine-field">
+          <div class="field-row">
+            <label for="user-cfg-k">Neighbors (k)</label>
+            <span class="val-pill mono" id="user-lbl-k">30</span>
+          </div>
+          <input type="range" id="user-cfg-k" min="5" max="150" step="5" value="30"
+            oninput="document.getElementById('user-lbl-k').textContent=this.value"
+            onchange="inspectUser()" />
+        </div>
+
+        <div class="engine-field">
+          <label for="user-cfg-norm">User Normalization</label>
+          <select id="user-cfg-norm" onchange="inspectUser()">
+            <option value="deviation_from_mean">Deviation-from-Mean</option>
+            <option value="z_score">Z-Score</option>
+            <option value="none">None (Raw Avg)</option>
+          </select>
+        </div>
+
+        <div class="engine-field">
+          <label class="checkbox-row" style="margin-top: 22px;">
+            <input type="checkbox" id="user-cfg-sig" checked onchange="inspectUser()" />
+            <span>n/50 Weighting</span>
+          </label>
+        </div>
+
+        <div class="engine-field">
+          <label for="user-cfg-modelsize">Model Size l</label>
+          <select id="user-cfg-modelsize" onchange="inspectUser()">
+            <option value="">All similarities</option>
+            <option value="200">l = 200</option>
+            <option value="100">l = 100</option>
+            <option value="50">l = 50</option>
+            <option value="25">l = 25</option>
+          </select>
+        </div>
+
+        <div class="engine-field">
+          <label for="user-cfg-genre">Genre Filter</label>
+          <select id="user-cfg-genre" onchange="inspectUser()"></select>
+        </div>
+
+        <div class="engine-field engine-cta">
+          <button class="btn primary full" onclick="inspectUser()">Refresh</button>
+        </div>
       </div>
     </div>
   </section>

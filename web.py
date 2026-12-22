@@ -663,7 +663,12 @@ class RecommenderWebService:
         self,
         user_id: int,
         engine: str = "item_knn",
+        similarity: str = "adjusted_cosine",
         k: int = 30,
+        significance_weighting: bool = True,
+        normalization: str = "deviation_from_mean",
+        model_size: Optional[int] = None,
+        genre_filter: str = "All",
         top_n: int = 10,
     ) -> Dict[str, Any]:
         """Inspect a real ML-100K user's history and compute live Top-N recommendations."""
@@ -691,7 +696,12 @@ class RecommenderWebService:
         rec_result = self.recommend_for_custom_ratings(
             ratings_map=ratings_map,
             engine=engine,
+            similarity=similarity,
             k=k,
+            significance_weighting=significance_weighting,
+            normalization=normalization,
+            model_size=model_size,
+            genre_filter=genre_filter,
             top_n=top_n,
         )
         return {
@@ -837,9 +847,26 @@ def api_recommend():
 @app.route("/api/user/<int:user_id>", methods=["GET"])
 def api_inspect_user(user_id: int):
     engine = request.args.get("engine", "item_knn", type=str)
+    similarity = request.args.get("similarity", "adjusted_cosine", type=str)
     k = request.args.get("k", 30, type=int)
+    sig_raw = request.args.get("sig", "1", type=str)
+    sig = sig_raw.lower() in ("1", "true", "yes")
+    normalization = request.args.get("normalization", "deviation_from_mean", type=str)
+    ms_raw = request.args.get("model_size", "", type=str)
+    model_size = int(ms_raw) if ms_raw.isdigit() and int(ms_raw) > 0 else None
+    genre_filter = request.args.get("genre", "All", type=str)
     top_n = request.args.get("top_n", 10, type=int)
-    result = service.inspect_existing_user(user_id=user_id, engine=engine, k=k, top_n=top_n)
+    result = service.inspect_existing_user(
+        user_id=user_id,
+        engine=engine,
+        similarity=similarity,
+        k=k,
+        significance_weighting=sig,
+        normalization=normalization,
+        model_size=model_size,
+        genre_filter=genre_filter,
+        top_n=top_n,
+    )
     status = 404 if "error" in result else 200
     return jsonify(result), status
 
