@@ -9,6 +9,9 @@ matplotlib>=3.8
 # Web application (Pick Me a Movie!)
 flask>=3.0
 
+# Testing
+pytest>=8.0
+
 # Notebook generation & execution (main.py)
 nbformat>=5.9
 nbconvert>=7.0

@@ -23,9 +23,16 @@ or run the full experiment pipeline (benchmarks, figures, latex pdfs, notebook):
 python main.py
 ```
 
+run the unit tests:
+
+```bash
+pytest -v
+```
+
 ## what's inside
 
 - `src/` — data pipeline, baselines, user-knn, item-knn, evaluation, figure & notebook builders
+- `tests/` — pytest unit tests for pipeline, baselines, kNN engines, evaluation, and web API
 - `ui/` — frontend for the web app
 - `docs/` — latex report, slides, study notes, and screenshots
 
