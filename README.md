@@ -44,3 +44,13 @@ python main.py
 ## presentation
 
 ![](docs/screenshots/presentation_preview.png)
+
+## what we found
+
+- `n/50` significance weighting helps user-knn way more than switching similarity metrics
+- mean-centering is essential — raw unnormalized averages are over 0.30 mae worse
+- item-knn does not beat tuned user-knn on sparse splits (`x <= 0.5`) when user-knn uses `n/50`
+- shrinking item models too much drops coverage heavily
+- small setup choices can flip a paper's main claim
+- we should always check coverage along with error
+- **being honest about limitations and edge cases teaches way more than chasing prettier numbers**
