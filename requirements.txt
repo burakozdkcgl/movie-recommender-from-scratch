@@ -1,0 +1,19 @@
+# Core data & collaborative filtering
+numpy>=1.26
+pandas>=2.0
+certifi>=2024.0.0
+
+# Visualization (EDA & experiment figures)
+matplotlib>=3.8
+
+# Web application (Pick Me a Movie!)
+flask>=3.0
+
+# Notebook generation & execution (main.py)
+nbformat>=5.9
+nbconvert>=7.0
+jupyter>=1.0
+ipykernel>=6.0
+
+# Optional system dependency (install via OS, not pip):
+# - pdflatex (MiKTeX on Windows / TeX Live on Linux/macOS) for compiling docs/*.tex to PDF
